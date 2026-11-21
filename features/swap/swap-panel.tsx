@@ -60,14 +60,24 @@ const BridgePanel = dynamic(
 
 export function SwapPanel() {
   const wallet = useAccount();
+  const [activityTarget, setActivityTarget] = useState<HTMLDivElement | null>(
+    null,
+  );
   const robinhoodSelected = wallet.isConnected && wallet.chainId === 4663;
   return (
     <div id="buy-sgld">
       <div hidden={robinhoodSelected}>
         <BaseSwapPanel />
       </div>
-      {wallet.isConnected && <RobinhoodPanel active={robinhoodSelected} />}
-      {wallet.isConnected && <BridgePanel />}
+      {wallet.isConnected && (
+        <RobinhoodPanel
+          active={robinhoodSelected}
+          activityTarget={activityTarget}
+        />
+      )}
+      {wallet.isConnected && (
+        <BridgePanel onActivityTarget={setActivityTarget} />
+      )}
     </div>
   );
 }

@@ -94,18 +94,22 @@ function Transfer({
           : q.data?.delivered
             ? `${displayAmount(q.data.amount, 18)} SGLD delivered`
             : q.data
-              ? `${displayAmount(q.data.amount, 18)} SGLD committed; delivery pending`
+              ? `${displayAmount(q.data.amount, 18)} SGLD · Awaiting delivery`
               : "Checking transfer…"}
       </p>
       {q.data && !q.isError && !q.data.delivered && (
         <button disabled={busy} onClick={onSend}>
-          Review delivery fee / retry
+          Send delivery
         </button>
       )}
     </article>
   );
 }
-export function BridgePanel() {
+export function BridgePanel({
+  onActivityTarget,
+}: {
+  onActivityTarget: (element: HTMLDivElement | null) => void;
+}) {
   const wallet = useAccount(),
     config = useConfig(),
     queries = useQueryClient();
@@ -114,7 +118,7 @@ export function BridgePanel() {
   const base = usePublicClient({ chainId: 8453 }),
     remote = usePublicClient({ chainId: 4663 });
   const { sendTransactionAsync } = useSendTransaction();
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(true),
     [input, setInput] = useState(""),
     [importHash, setImportHash] = useState("");
   const [saved, setSaved] = useState<{
@@ -259,8 +263,13 @@ export function BridgePanel() {
       );
     }
     save(owner, next);
+    setOpen(true);
     setMessage(
-      "Transaction confirmed. A bridge completes only when its destination status shows delivered.",
+      pending.action === "bridge"
+        ? "SGLD committed. Send delivery below to complete your transfer."
+        : pending.action === "dispatch"
+          ? "Message sent. Waiting for destination confirmation."
+          : "SGLD approved. Continue your bridge.",
     );
     await refresh();
   }
@@ -416,114 +425,121 @@ export function BridgePanel() {
       : null;
   return (
     <details
-      className={styles.panel}
+      className={`${styles.panel} ${styles.transferPanel}`}
+      open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary className={styles.bridgeSummary}>
-        Bridge SGLD <span>Base ↔ Robinhood</span>
+        Bridge & activity <span>Base ↔ Robinhood Chain</span>
       </summary>
-      {open && (
-        <div>
-          <p className={styles.note}>
-            Move existing SGLD to the same wallet on{" "}
-            {bridgeNetwork(bridgeTarget(chainId))}. Choose your source network
-            inside the wallet menu. Bridging commits your SGLD first; send the
-            delivery message separately. ETH pays gas and messaging.
-          </p>
-          {!isMintChain(wallet.chainId) ? (
-            <WalletControl compact requiredChainId={null} />
-          ) : (
-            <>
-              <div className={styles.amountBox}>
-                <div>
-                  <label htmlFor="bridge-amount">
-                    From {bridgeNetwork(chainId)}
-                  </label>
+      <div>
+        <p className={styles.note}>
+          Transfer SGLD, then send its delivery message. ETH covers gas and
+          delivery.
+        </p>
+        {!isMintChain(wallet.chainId) ? (
+          <WalletControl compact requiredChainId={null} />
+        ) : (
+          <>
+            <div className={styles.amountBox}>
+              <div>
+                <label htmlFor="bridge-amount">
+                  From{" "}
                   <span className={styles.token}>
-                    <Image src="/SGLD-icon.png" width={22} height={22} alt="" />
-                    SGLD
+                    <Image
+                      src={
+                        chainId === 4663 ? "/robinhood-chain.png" : "/base.jpeg"
+                      }
+                      alt=""
+                      width={22}
+                      height={22}
+                    />
+                    {bridgeNetwork(chainId)}
                   </span>
-                </div>
-                <input
-                  id="bridge-amount"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0.00"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    setReview(null);
-                  }}
-                  disabled={locked}
-                />
-                <small>
-                  Balance:{" "}
-                  {snap.data && !snap.isError
-                    ? displayAmount(snap.data.balance, 18)
-                    : "—"}{" "}
+                </label>
+                <span className={styles.token}>
+                  <Image src="/SGLD-icon.png" width={22} height={22} alt="" />
                   SGLD
-                </small>
+                </span>
               </div>
-              <p className={styles.note}>
-                {snap.data?.paused
-                  ? "Bridge transfers are not open yet."
-                  : snap.isError
-                    ? "Live balance unavailable. Refresh before continuing."
-                    : `Receive the same SGLD amount on ${bridgeNetwork(bridgeTarget(chainId))}.`}
-              </p>
-              <Button
-                className={styles.action}
-                disabled={
-                  locked ||
-                  !history ||
-                  !input ||
-                  !snap.data ||
-                  snap.isError ||
-                  snap.data.paused
-                }
-                onClick={() => void run(prepare)}
-              >
-                Review bridge
-              </Button>
-            </>
-          )}
-          <p className={styles.error} role="status">
-            {error}
-          </p>
-          <p className={styles.message} role="status">
-            {message}
-          </p>
-          {history?.pending && account && (
-            <div className={styles.queue}>
-              <p>
-                Pending transaction: <code>{history.pending.hash}</code>
-              </p>
-              <button
-                disabled={busy}
-                onClick={() =>
-                  void run(() => finish(account, history, history.pending!))
-                }
-              >
-                Check confirmation
-              </button>
+              <input
+                id="bridge-amount"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0.00"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  setReview(null);
+                }}
+                disabled={locked}
+              />
+              <small>
+                Balance:{" "}
+                {snap.data && !snap.isError
+                  ? displayAmount(snap.data.balance, 18)
+                  : "—"}{" "}
+                SGLD
+              </small>
             </div>
-          )}
-          {history && account && (
-            <div className={styles.queue}>
-              <h3>Your transfers</h3>
-              <p className={styles.note}>
-                Saved for this wallet in this browser. Switch to a transfer's
-                source network in Reown to send or retry it.
-              </p>
-              {history.transfers.map((item) => (
-                <Transfer
-                  key={`${item.chainId}:${item.hash}`}
-                  item={item}
-                  owner={account}
-                  busy={locked}
-                  onSend={() => void run(() => prepareDelivery(item))}
-                />
-              ))}
+            <p className={styles.note}>
+              {snap.data?.paused
+                ? "Bridge transfers are not open yet."
+                : snap.isError
+                  ? "Live balance unavailable. Refresh before continuing."
+                  : `Receive the same SGLD amount on ${bridgeNetwork(bridgeTarget(chainId))}.`}
+            </p>
+            <Button
+              className={styles.action}
+              disabled={
+                locked ||
+                !history ||
+                !input ||
+                !snap.data ||
+                snap.isError ||
+                snap.data.paused
+              }
+              onClick={() => void run(prepare)}
+            >
+              Review bridge
+            </Button>
+          </>
+        )}
+        <p className={styles.error} role="status">
+          {error}
+        </p>
+        <p className={styles.message} role="status">
+          {message}
+        </p>
+        {history?.pending && account && (
+          <div className={styles.queue}>
+            <p>
+              Pending transaction: <code>{history.pending.hash}</code>
+            </p>
+            <button
+              disabled={busy}
+              onClick={() =>
+                void run(() => finish(account, history, history.pending!))
+              }
+            >
+              Check confirmation
+            </button>
+          </div>
+        )}
+        {history && account && (
+          <div className={styles.queue}>
+            <h3>Activity</h3>
+            {history.transfers.map((item) => (
+              <Transfer
+                key={`${item.chainId}:${item.hash}`}
+                item={item}
+                owner={account}
+                busy={locked}
+                onSend={() => void run(() => prepareDelivery(item))}
+              />
+            ))}
+            <details className={styles.recovery}>
+              <summary>Recover bridge transfer</summary>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -560,7 +576,7 @@ export function BridgePanel() {
                 }}
               >
                 <label htmlFor="bridge-import">
-                  Recover a bridge from {bridgeNetwork(chainId)}
+                  Source transaction · {bridgeNetwork(chainId)}
                 </label>
                 <input
                   id="bridge-import"
@@ -573,10 +589,11 @@ export function BridgePanel() {
                   Import transfer
                 </button>
               </form>
-            </div>
-          )}
-        </div>
-      )}
+            </details>
+          </div>
+        )}
+        <div ref={onActivityTarget} />
+      </div>
       <Dialog
         open={Boolean(currentReview)}
         onOpenChange={(v) => {

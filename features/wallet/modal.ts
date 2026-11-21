@@ -11,6 +11,7 @@ export const walletModal =
         adapters: [walletAdapter],
         networks: walletNetworks,
         defaultNetwork: walletNetworks[0],
+        chainImages: { 4663: APP_ORIGIN + "/robinhood-chain.png" },
         projectId: walletProjectId,
         metadata: {
           name: "Syncrate",

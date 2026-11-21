@@ -336,3 +336,23 @@
     padding: 14px;
   }
 }
+
+.recovery {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.transferPanel {
+  margin-top: 18px;
+}
+.recovery summary {
+  cursor: pointer;
+  color: #526778;
+}
+.recovery form {
+  margin-top: 12px;
+}
+.token img {
+  border-radius: 50%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
