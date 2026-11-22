@@ -29,6 +29,13 @@ Authenticated bridges to the same address carry only that wallet's remaining
 eligible credit, once. No earning occurs while the bridge is pending. Delivery
 does not count as another new mint. Bridging to a different recipient forfeits
 eligibility. The Base backing controller is never rewarded for escrow holdings.
+Per-chain log order and authenticated bridge causality take precedence over
+independent chain clocks. A delivery with an earlier timestamp is clamped to its
+source timestamp; later operations on that chain retain their causal order.
+At a cutoff crossing, verified native balances are reconciled to that same causal
+cutoff by undoing only the verified transfers shifted beyond it. This prevents
+an earlier destination clock from double counting a bridge or invalidating a
+legitimate allocation. The manifest includes the Base history-proof anchor.
 
 Each wallet's weight is eligible SGLD multiplied by seconds held inside the
 interval, aggregated across Base and Robinhood. Reward = weekly pool multiplied
@@ -45,6 +52,8 @@ refresh every minute and can change until cutoff. Weekly amounts become finalize
 only when both chains have finalized the full cutoff. The API uses a common
 finalized timestamp and half-open intervals, so boundary events belong to the
 next week. No wallet signature or server signing key is required.
+At a Sunday boundary, a new week's estimate remains unavailable until verified
+chain data covers that week; an earlier observation is never shown as zero.
 
 The collector replays relevant events and verifies receipts, contract identities,
 anchors, token supply and account balances. Robinhood replays all native SGLD

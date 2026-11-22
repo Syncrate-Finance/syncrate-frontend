@@ -26,6 +26,8 @@ async function main() {
         events: observation.events.length,
         baseEnd: observation.anchors.base.number,
         baseHash: observation.anchors.base.hash,
+        baseHistoryEnd: observation.anchors.baseHistory.number,
+        baseHistoryHash: observation.anchors.baseHistory.hash,
         rhAnchor: observation.anchors.robinhood.number,
         rhHash: observation.anchors.robinhood.hash,
         reconciledAccounts: observation.actualBalances.size,
