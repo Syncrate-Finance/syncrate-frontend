@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useAccount,
@@ -201,7 +202,13 @@ function IntentCard({
   );
 }
 
-export function RobinhoodPanel({ active }: { active: boolean }) {
+export function RobinhoodPanel({
+  active,
+  activityTarget,
+}: {
+  active: boolean;
+  activityTarget: HTMLDivElement | null;
+}) {
   const wallet = useAccount(),
     config = useConfig(),
     queryClient = useQueryClient();
@@ -620,23 +627,18 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
       id,
     );
   }
-  if (
-    !active &&
-    !history?.ids.length &&
-    !history?.pending &&
-    !review &&
-    !dispatchReview
-  )
-    return null;
   return (
     <section
-      className={styles.panel}
+      className={active ? styles.panel : undefined}
       aria-label={active ? "Robinhood minting" : "Robinhood requests"}
     >
       <div hidden={!active}>
         <div className={styles.heading}>
           <h2 id="rh-mint-heading">Buy SGLD</h2>
-          <span>Robinhood</span>
+          <span className={styles.token}>
+            <Image src="/robinhood-chain.png" alt="" width={22} height={22} />
+            Robinhood Chain
+          </span>
         </div>
         <div className={styles.modes} aria-label="Robinhood swap direction">
           {(["mint", "redeem"] as const).map((value) => (
@@ -657,7 +659,10 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
         </div>
         <div className={styles.assetChoice}>
           <span>Pay / receive with</span>
-          <span>USDG</span>
+          <span className={styles.token}>
+            <Image src="/usdg.png" alt="" width={22} height={22} />
+            USDG
+          </span>
         </div>
         <div className={styles.amountBox}>
           <div>
@@ -665,6 +670,9 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
             <span className={styles.token}>
               {mode === "redeem" && (
                 <Image src="/SGLD-icon.png" alt="" width={22} height={22} />
+              )}
+              {mode === "mint" && (
+                <Image src="/usdg.png" alt="" width={22} height={22} />
               )}
               {mode === "mint" ? "USDG" : "SGLD"}
             </span>
@@ -717,6 +725,9 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
               {mode === "mint" && (
                 <Image src="/SGLD-icon.png" alt="" width={22} height={22} />
               )}
+              {mode === "redeem" && (
+                <Image src="/usdg.png" alt="" width={22} height={22} />
+              )}
               {mode === "mint" ? "SGLD" : "USDG"}
             </span>
           </div>
@@ -741,11 +752,9 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
           </button>
         </div>
         <p className={styles.note}>
-          USDG minting and redemption settle across chains. Sending the request
-          and the Base settlement reply each requires ETH. Minimum receive uses
-          0.5% slippage protection.
+          Cross-chain settlement · ETH fees on both networks · 0.5% slippage.
           {mode === "redeem" && data
-            ? ` Redemption fee: ${formatUnits(data.feeBps, 2)}%. USDG payouts can queue and require a claim.`
+            ? ` Redemption fee: ${formatUnits(data.feeBps, 2)}%. Payouts may queue; claim when ready.`
             : ""}
         </p>
         {data?.paused && (
@@ -790,88 +799,105 @@ export function RobinhoodPanel({ active }: { active: boolean }) {
           </Button>
         )}
       </div>
-      {message && (
-        <p className={styles.message} role="status">
-          {message}
-        </p>
-      )}
-      {history?.pending && account && (
-        <div className={styles.queue}>
-          <a
-            href={explorer(history.pending.chainId, history.pending.hash)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View submitted transaction ↗
-          </a>
-          <button
-            disabled={busy}
-            onClick={() =>
-              void run(() => finish(account, history, history.pending!))
-            }
-          >
-            Check confirmation
-          </button>
-        </div>
-      )}
-      {account && history && (
-        <div className={styles.queue}>
-          <h3>Your Robinhood requests</h3>
-          <p className={styles.note}>
-            Saved for this wallet in this browser. To recover elsewhere, import
-            the request ID from its IntentCreated event. Expiry alone never
-            releases funds; cancellation must settle on Base.
-          </p>
-          {history.ids.slice(page * 5, page * 5 + 5).map((id) => (
-            <IntentCard
-              key={`${account}:${id}`}
-              id={id}
-              account={account}
-              disabled={locked}
-              onAction={(id, action) => void run(() => recovery(id, action))}
-            />
-          ))}
-          {history.ids.length > 5 && (
-            <div className={styles.intentActions}>
-              <button
-                disabled={locked || page === 0}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous requests
-              </button>
-              <button
-                disabled={locked || (page + 1) * 5 >= history.ids.length}
-                onClick={() => setPage(page + 1)}
-              >
-                Next requests
-              </button>
-            </div>
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(async () => {
-                if (!/^0x[\da-fA-F]{64}$/.test(importId) || !base || !remote)
-                  throw Error("Enter a valid request ID.");
-                const id = importId as Hash;
-                await readRobinhoodIntent(base, remote, id, account);
-                save(account, addRemoteId(history, id));
-                setImportId("");
-              });
-            }}
-          >
-            <label htmlFor="rh-import">Recover a request</label>
-            <input
-              id="rh-import"
-              placeholder="Request ID (0x…)"
-              value={importId}
-              onChange={(e) => setImportId(e.target.value)}
-              disabled={locked}
-            />
-            <button disabled={locked || !importId}>Import request</button>
-          </form>
-        </div>
-      )}
+      {activityTarget &&
+        createPortal(
+          <>
+            {!active && error && (
+              <p className={styles.error} role="status">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p className={styles.message} role="status">
+                {message}
+              </p>
+            )}
+            {history?.pending && account && (
+              <div className={styles.queue}>
+                <a
+                  href={explorer(history.pending.chainId, history.pending.hash)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View submitted transaction ↗
+                </a>
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    void run(() => finish(account, history, history.pending!))
+                  }
+                >
+                  Check confirmation
+                </button>
+              </div>
+            )}
+            {account && history && (
+              <div className={styles.queue}>
+                {history.ids.length > 0 && <h3>Mint & redemption activity</h3>}
+                {history.ids.slice(page * 5, page * 5 + 5).map((id) => (
+                  <IntentCard
+                    key={`${account}:${id}`}
+                    id={id}
+                    account={account}
+                    disabled={locked}
+                    onAction={(id, action) =>
+                      void run(() => recovery(id, action))
+                    }
+                  />
+                ))}
+                {history.ids.length > 5 && (
+                  <div className={styles.intentActions}>
+                    <button
+                      disabled={locked || page === 0}
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Previous requests
+                    </button>
+                    <button
+                      disabled={locked || (page + 1) * 5 >= history.ids.length}
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Next requests
+                    </button>
+                  </div>
+                )}
+                <details className={styles.recovery}>
+                  <summary>Recover mint or redemption</summary>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void run(async () => {
+                        if (
+                          !/^0x[\da-fA-F]{64}$/.test(importId) ||
+                          !base ||
+                          !remote
+                        )
+                          throw Error("Enter a valid request ID.");
+                        const id = importId as Hash;
+                        await readRobinhoodIntent(base, remote, id, account);
+                        save(account, addRemoteId(history, id));
+                        setImportId("");
+                      });
+                    }}
+                  >
+                    <label htmlFor="rh-import">Request ID</label>
+                    <input
+                      id="rh-import"
+                      placeholder="Request ID (0x…)"
+                      value={importId}
+                      onChange={(e) => setImportId(e.target.value)}
+                      disabled={locked}
+                    />
+                    <button disabled={locked || !importId}>
+                      Import request
+                    </button>
+                  </form>
+                </details>
+              </div>
+            )}
+          </>,
+          activityTarget,
+        )}
       <Dialog
         open={Boolean(review)}
         onOpenChange={(open) => {
