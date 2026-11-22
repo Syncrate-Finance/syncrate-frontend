@@ -508,9 +508,11 @@ export function BridgePanel({
         <p className={styles.error} role="status">
           {error}
         </p>
-        <p className={styles.message} role="status">
-          {message}
-        </p>
+        {message && (
+          <p className={styles.message} role="status">
+            {message}
+          </p>
+        )}
         {history?.pending && account && (
           <div className={styles.queue}>
             <p>
