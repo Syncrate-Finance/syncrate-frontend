@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 data/points/.settlement.lock
 data/points/*.tmp
+reward-exports/
