@@ -27,6 +27,7 @@ import {
   type PointsAccount,
 } from "./model";
 import styles from "./points.module.css";
+import { CampaignRewards } from "@/features/campaign/rewards-card";
 
 function date(value: string) {
   return new Intl.DateTimeFormat("en", {
@@ -343,6 +344,7 @@ export function PointsDashboard() {
   return (
     <DashboardShell active="points">
       <main id="main-content" className={styles.container}>
+        <CampaignRewards />
         <div className={styles.topGrid}>
           <section className={styles.hero} aria-labelledby="points-title">
             <h1 id="points-title">
