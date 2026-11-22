@@ -20,6 +20,7 @@ import {
   calculateCampaign,
   allocateUsdc,
   campaignResponse,
+  campaignClockAdjustments,
   type CampaignEvent,
 } from "../../server/campaign/engine";
 import {
@@ -48,7 +49,9 @@ function event(
   return {
     time: start + offset,
     chain,
-    block: BigInt(++serial),
+    // Construction order need not be chain order; native block timestamps are
+    // monotonic on each chain, including when arrays are built out of order.
+    block: BigInt(offset + 1000000) * 1000000n + BigInt(++serial),
     index: serial,
     hash: "0x" + "a".repeat(64),
     ...action,
@@ -171,6 +174,65 @@ test("prelaunch and other-recipient bridges cannot generate new reward credit", 
   );
   assert.equal(balance(r, A, 4663), 0n);
   assert.equal(balance(r, B, 4663), 0n);
+});
+test("independent chain clocks cannot place a bridge credit before its source or a later spend before its credit", () => {
+  const events = [
+    mint(0, 100n, A, 4663),
+    event(
+      20,
+      { kind: "bridge-out", id: "clock", owner: A, recipient: A, amount: 100n },
+      4663,
+    ),
+    event(10, { kind: "bridge-in", id: "clock", recipient: A, amount: 100n }),
+    event(15, { kind: "transfer", from: A, to: B, amount: 20n }),
+  ];
+  const r = calculateCampaign(events, start + 100);
+  assert.equal(balance(r, A, 4663), 0n);
+  assert.equal(balance(r), 80n);
+  assert.equal(r.periods[0].weights.get(A), 8400n);
+  assert.equal(balance(calculateCampaign(events, start + 19), A, 4663), 100n);
+});
+test("a clock-skewed bridge crossing cutoff reconciles against the same causal balances as earnings", () => {
+  for (const source of [8453, 4663] as const) {
+    const destination = source === 8453 ? 4663 : 8453;
+    const events = [
+      mint(0, 100n, A, source),
+      mint(0, 50n, A, destination),
+      event(
+        100,
+        {
+          kind: "bridge-out",
+          id: "boundary",
+          owner: A,
+          recipient: A,
+          amount: 100n,
+        },
+        source,
+      ),
+      event(
+        90,
+        { kind: "bridge-in", id: "boundary", recipient: A, amount: 100n },
+        destination,
+      ),
+      event(
+        95,
+        { kind: "transfer", from: A, to: B, amount: 140n },
+        destination,
+      ),
+    ];
+    const r = calculateCampaign(events, start + 97),
+      adjustments = campaignClockAdjustments(events, start + 97);
+    assert.equal(balance(r, A, source), 100n);
+    assert.equal(balance(r, A, destination), 50n);
+    // Native destination balance is 10 after the earlier-clocked transfer. Undoing the
+    // causally later credit/spend gives the verified causal-cutoff balance 50.
+    assert.equal(10n + (adjustments.get(`${destination}:${A}`) ?? 0n), 50n);
+    assert.equal(adjustments.get(`${destination}:${B}`), -140n);
+    assert.equal(
+      balance(calculateCampaign(events, start + 101), A, destination),
+      10n,
+    );
+  }
 });
 test("rejected redemptions restore only prior eligible units once", () => {
   const out = event(

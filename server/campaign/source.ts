@@ -18,7 +18,7 @@ import {
   IMPLEMENTATION_SLOT,
 } from "@/features/swap/model";
 import { USDC_CAMPAIGN, type CampaignChain } from "@/features/campaign/model";
-import type { CampaignEvent } from "./engine";
+import { campaignClockAdjustments, type CampaignEvent } from "./engine";
 
 export type ChainLog = {
   address: string;
@@ -560,7 +560,7 @@ export async function normalizeCampaignEvents(
 export type CampaignObservation = {
   asOf: number;
   events: CampaignEvent[];
-  anchors: { base: Header; robinhood: Header };
+  anchors: { base: Header; baseHistory: Header; robinhood: Header };
   actualBalances: Map<string, bigint>;
 };
 export async function observeCampaign(
@@ -662,12 +662,16 @@ export async function observeCampaign(
       baseEnd,
       addresses(8453).slice(0, 2),
     ),
-    scanCampaignLogs(source, 8453, BASE_BIRTH, baseEnd, [RH.controller]),
+    // A finalized source just after the cutoff can precede a delivery whose
+    // destination clock is behind. Keep its proof, then clamp by causality.
+    scanCampaignLogs(source, 8453, BASE_BIRTH, BigInt(finals[0].number), [
+      RH.controller,
+    ]),
     scanCampaignLogs(source, 4663, RH_BIRTH, remoteHead, [RH.engine]),
   ]);
   const baseAll = [...baseLogs, ...controlLogs];
   const [baseEvents, rhEvents] = await Promise.all([
-    normalizeCampaignEvents(source, 8453, baseAll, baseAnchor),
+    normalizeCampaignEvents(source, 8453, baseAll, finals[0]),
     normalizeCampaignEvents(source, 4663, rhLogs, rhAnchor),
   ]);
   // Complete native-token replay through a recent RH anchor avoids substituting
@@ -772,6 +776,17 @@ export async function observeCampaign(
       throw Error("Base campaign balance mismatch");
     actualBalances.set(`8453:${owner}`, closing);
   });
+  const events = [...baseEvents, ...rhEvents];
+  for (const [key, delta] of campaignClockAdjustments(events, asOf)) {
+    const [chain, owner] = key.split(":");
+    const raw =
+      actualBalances.get(key) ??
+      (chain === "8453"
+        ? await readBalance(8453, owner, baseAnchor.number)
+        : 0n);
+    if (raw + delta < 0n) throw Error("Campaign causal balance mismatch");
+    actualBalances.set(key, raw + delta);
+  }
   // Re-read both anchor hashes after all evidence has been gathered.
   const anchors = await Promise.all(
     ([8453, 4663] as const).map((chain, i) =>
@@ -783,10 +798,16 @@ export async function observeCampaign(
   );
   if (anchors[0].hash !== baseAnchor.hash || anchors[1].hash !== rhAnchor.hash)
     throw Error("Campaign anchor changed during calculation");
+  const history = await source.rpc<Header>(8453, "eth_getBlockByNumber", [
+    finals[0].number,
+    false,
+  ]);
+  if (history.hash !== finals[0].hash)
+    throw Error("Campaign history anchor changed during calculation");
   return {
     asOf,
-    events: [...baseEvents, ...rhEvents],
-    anchors: { base: baseAnchor, robinhood: rhAnchor },
+    events,
+    anchors: { base: baseAnchor, baseHistory: finals[0], robinhood: rhAnchor },
     actualBalances,
   };
 }

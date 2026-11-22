@@ -4,6 +4,7 @@ import {
   type CampaignChain,
   type CampaignResponse,
 } from "@/features/campaign/model";
+import { RH } from "@/features/swap/robinhood-model";
 export type CampaignEvent = {
   time: number;
   chain: CampaignChain;
@@ -40,6 +41,102 @@ const windows = campaignPeriods().map((p) => ({
   start: Date.parse(p.start) / 1000,
   end: Date.parse(p.end) / 1000,
 }));
+/** Native chain timestamps are independent. Preserve each chain's log order and
+ * bridge causality, clamping a delivery to its source time if its clock lags. */
+function causalEvents(events: CampaignEvent[]) {
+  const nodes = events.map((event) => ({
+    event: { ...event },
+    pending: 0,
+    next: [] as number[],
+  }));
+  const sources = new Map<string, number>();
+  const link = (parent: number, child: number) => {
+    nodes[parent].next.push(child);
+    nodes[child].pending++;
+  };
+  for (let i = 0; i < nodes.length; i++) {
+    const e = nodes[i].event;
+    if (e.kind !== "bridge-out") continue;
+    const key = `${e.chain}:${e.id}`;
+    if (sources.has(key)) throw Error("Duplicate bridge source");
+    sources.set(key, i);
+  }
+  for (const chain of [8453, 4663]) {
+    const ordered = nodes
+      .map((node, i) => ({ ...node, i }))
+      .filter((n) => n.event.chain === chain)
+      .sort((a, b) =>
+        a.event.block < b.event.block
+          ? -1
+          : a.event.block > b.event.block
+            ? 1
+            : a.event.index - b.event.index,
+      );
+    for (let i = 1; i < ordered.length; i++)
+      link(ordered[i - 1].i, ordered[i].i);
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const e = nodes[i].event;
+    if (e.kind !== "bridge-in") continue;
+    const source = sources.get(`${e.chain === 8453 ? 4663 : 8453}:${e.id}`);
+    if (source !== undefined) link(source, i);
+  }
+  const ready = nodes.flatMap((n, i) => (n.pending === 0 ? [i] : [])),
+    ordered: CampaignEvent[] = [];
+  while (ready.length) {
+    ready.sort(
+      (a, b) =>
+        nodes[a].event.time - nodes[b].event.time ||
+        nodes[a].event.chain - nodes[b].event.chain,
+    );
+    const n = nodes[ready.shift()!];
+    ordered.push(n.event);
+    for (const i of n.next) {
+      const child = nodes[i];
+      child.event.time = Math.max(child.event.time, n.event.time);
+      if (--child.pending === 0) ready.push(i);
+    }
+  }
+  if (ordered.length !== nodes.length)
+    throw Error("Invalid campaign bridge causality");
+  return ordered;
+}
+/** Reconcile a literal native-timestamp balance to the same causal cutoff used
+ * for earnings. Undo only verified transfers shifted beyond that cutoff. */
+export function campaignClockAdjustments(
+  events: CampaignEvent[],
+  asOf: number,
+) {
+  const original = new Map(
+    events.map((e) => [`${e.chain}:${e.block}:${e.index}`, e]),
+  );
+  const corrections = new Map<string, bigint>();
+  const zero = "0x0000000000000000000000000000000000000000";
+  const escrow = RH.controller.toLowerCase();
+  function add(chain: CampaignChain, owner: string, amount: bigint) {
+    if (owner.toLowerCase() === zero) return;
+    const k = key(chain, owner);
+    corrections.set(k, (corrections.get(k) ?? 0n) + amount);
+  }
+  for (const e of causalEvents(events)) {
+    const raw = original.get(`${e.chain}:${e.block}:${e.index}`)!;
+    if (raw.time >= asOf || e.time < asOf) continue;
+    const [from, to] =
+      e.kind === "transfer"
+        ? [e.from, e.to]
+        : e.kind === "mint" || e.kind === "redeem-restore"
+          ? [zero, e.kind === "mint" ? e.recipient : e.owner]
+          : e.kind === "bridge-in"
+            ? [e.chain === 8453 ? escrow : zero, e.recipient]
+            : [
+                e.owner,
+                e.kind === "bridge-out" && e.chain === 8453 ? escrow : zero,
+              ];
+    add(e.chain, from, e.amount);
+    add(e.chain, to, -e.amount);
+  }
+  return corrections;
+}
 export function allocateUsdc(
   weights: Map<string, bigint>,
   pool = BigInt(USDC_CAMPAIGN.weeklyPool),
@@ -143,12 +240,7 @@ export function calculateCampaign(
     balances.set(k, old - removed);
     return removed;
   }
-  const ordered = [...events].sort(
-    (a, b) =>
-      a.time - b.time ||
-      a.chain - b.chain ||
-      (a.block < b.block ? -1 : a.block > b.block ? 1 : a.index - b.index),
-  );
+  const ordered = causalEvents(events);
   for (const original of ordered) {
     const e = { ...original } as CampaignEvent;
     for (const field of ["owner", "recipient", "from", "to"] as const)
