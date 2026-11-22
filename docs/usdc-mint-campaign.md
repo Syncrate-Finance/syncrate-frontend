@@ -52,6 +52,8 @@ refresh every minute and can change until cutoff. Weekly amounts become finalize
 only when both chains have finalized the full cutoff. The API uses a common
 finalized timestamp and half-open intervals, so boundary events belong to the
 next week. No wallet signature or server signing key is required.
+At a Sunday boundary, a new week's estimate remains unavailable until verified
+chain data covers that week; an earlier observation is never shown as zero.
 
 The collector replays relevant events and verifies receipts, contract identities,
 anchors, token supply and account balances. Robinhood replays all native SGLD

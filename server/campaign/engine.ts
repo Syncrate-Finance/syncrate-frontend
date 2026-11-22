@@ -348,6 +348,7 @@ export function campaignResponse(
                 ? "finalized"
                 : "processing",
         data = result?.periods[i],
+        covered = result !== undefined && result.asOf > w.start,
         weight = address ? (data?.weights.get(address) ?? 0n) : 0n,
         total = data
           ? [...data.weights.values()].reduce((sum, n) => sum + n, 0n)
@@ -356,11 +357,11 @@ export function campaignResponse(
         ...p,
         state,
         reward:
-          address && data && state !== "scheduled"
+          address && data && covered && state !== "scheduled"
             ? String(data.awards.get(address) ?? 0n)
             : null,
         shareBps:
-          address && data
+          address && data && covered && state !== "scheduled"
             ? String(total ? (weight * 10000n) / total : 0n)
             : null,
       };

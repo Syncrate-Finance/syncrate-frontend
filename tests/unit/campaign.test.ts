@@ -349,6 +349,14 @@ test("scheduled and unavailable results do not fabricate wallet balances or earn
   assert.equal(formatUsdc("1"), "<$0.01");
   assert.equal(formatUsdc("50000000000"), "$50,000.00");
 });
+test("a new week's estimate remains unknown until chain evidence covers that week", () => {
+  const result = calculateCampaign([mint(0)], end - 1);
+  const response = campaignResponse(A, new Date((end + 100) * 1000), result);
+  assert.equal(response.periods[0].state, "processing");
+  assert.equal(response.periods[1].state, "accruing");
+  assert.equal(response.periods[1].reward, null);
+  assert.equal(response.periods[1].shareBps, null);
+});
 const hash = (n: number) => ("0x" + n.toString(16).padStart(64, "0")) as Hex;
 const header: Header = {
   number: "0x64",
