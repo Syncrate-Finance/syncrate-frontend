@@ -5,12 +5,13 @@ import {
   erc20Abi,
   keccak256,
   parseAbi,
+  pad,
   type Address,
   type Hash,
   type PublicClient,
 } from "viem";
 import { CONTRACT_ADDRESSES } from "@/config/contracts";
-import { RH, rhAbi } from "./robinhood-model";
+import { RH, rhAbi, RECEIVE_OPTIONS } from "./robinhood-model";
 import { IMPLEMENTATION_SLOT } from "./model";
 import { remoteBlocks } from "./robinhood-read";
 export type BridgeChain = 8453 | 4663;
@@ -28,6 +29,139 @@ export const bridgeNetwork = (chain: BridgeChain) =>
   chain === 8453 ? "Base" : "Robinhood";
 export const bridgeTarget = (chain: BridgeChain): BridgeChain =>
   chain === 8453 ? 4663 : 8453;
+const mailboxQuoteAbi = parseAbi([
+  "function nonce() view returns(uint256)",
+  "function endpoint() view returns(address)",
+  "function peers(uint32) view returns(bytes32)",
+  "function quote((uint32 dstEid,bytes32 receiver,bytes message,bytes options,bool payInLzToken) params,address sender) view returns((uint256 nativeFee,uint256 lzTokenFee))",
+  "event MessageDispatched(bytes32 indexed messageId,bytes32 indexed guid)",
+]);
+/** Quote the actual route and message shape BEFORE moving tokens. The eventual
+ * nonce may change; the committed message is quoted again before dispatch. */
+export async function quoteBridgeDelivery(
+  source: PublicClient,
+  chain: BridgeChain,
+  owner: Address,
+  amount: bigint,
+) {
+  if ((await source.getChainId()) !== chain || amount <= 0n)
+    throw Error("Bridge quote network or amount is invalid.");
+  const address = bridgeContract(chain),
+    head = await source.getBlockNumber({ cacheTime: 0 });
+  const blockNumber = chain === 4663 ? head - 32n : head;
+  const localEid = chain === 8453 ? 30184 : 30416,
+    remoteEid = chain === 8453 ? 30416 : 30184;
+  const [nonce, endpoint, peer] = await Promise.all([
+    source.readContract({
+      address,
+      abi: mailboxQuoteAbi,
+      functionName: "nonce",
+      blockNumber,
+    }),
+    source.readContract({
+      address,
+      abi: mailboxQuoteAbi,
+      functionName: "endpoint",
+      blockNumber,
+    }),
+    source.readContract({
+      address,
+      abi: mailboxQuoteAbi,
+      functionName: "peers",
+      args: [remoteEid],
+      blockNumber,
+    }),
+  ]);
+  if (
+    peer.toLowerCase() !==
+    pad(bridgeContract(bridgeTarget(chain))).toLowerCase()
+  )
+    throw Error("Bridge route changed. Try again later.");
+  const id = keccak256(
+    encodeAbiParameters(
+      [{ type: "uint32" }, { type: "address" }, { type: "uint256" }],
+      [localEid, address, nonce + 1n],
+    ),
+  );
+  const fee = await source.readContract({
+    address: endpoint,
+    abi: mailboxQuoteAbi,
+    functionName: "quote",
+    args: [
+      {
+        dstEid: remoteEid,
+        receiver: peer,
+        message: bridgePayload(chain, id, owner, amount),
+        options: RECEIVE_OPTIONS,
+        payInLzToken: false,
+      },
+      address,
+    ],
+    blockNumber,
+  });
+  if (fee.nativeFee <= 0n || fee.lzTokenFee !== 0n)
+    throw Error("Bridge delivery quote unavailable.");
+  return (fee.nativeFee * 110n + 99n) / 100n;
+}
+/** A stored send hash is only a hint until its exact call, canonical receipt and
+ * matching dispatch event have been verified. */
+export async function readBridgeDispatch(
+  source: PublicClient,
+  chain: BridgeChain,
+  hash: Hash,
+  messageId: Hash,
+  owner: Address,
+) {
+  if ((await source.getChainId()) !== chain)
+    throw Error("Wrong bridge network");
+  const [tx, receipt] = await Promise.all([
+    source.getTransaction({ hash }),
+    source.getTransactionReceipt({ hash }),
+  ]);
+  if (
+    tx.hash !== hash ||
+    receipt.transactionHash !== hash ||
+    receipt.status !== "success" ||
+    tx.from.toLowerCase() !== owner.toLowerCase() ||
+    tx.to?.toLowerCase() !== bridgeContract(chain).toLowerCase() ||
+    tx.value <= 0n
+  )
+    throw Error("Bridge delivery transaction does not match this wallet.");
+  const call = decodeFunctionData({ abi: rhAbi, data: tx.input });
+  if (
+    call.functionName !== "dispatch" ||
+    call.args[0] !== messageId ||
+    call.args[1] !== RECEIVE_OPTIONS
+  )
+    throw Error("Bridge delivery message does not match.");
+  if (
+    (await source.getBlock({ blockNumber: receipt.blockNumber })).hash !==
+    receipt.blockHash
+  )
+    throw Error("Bridge delivery receipt is no longer canonical.");
+  const events = receipt.logs
+    .filter(
+      (l) => l.address.toLowerCase() === bridgeContract(chain).toLowerCase(),
+    )
+    .flatMap((l) => {
+      try {
+        return [
+          decodeEventLog({
+            abi: mailboxQuoteAbi,
+            eventName: "MessageDispatched",
+            data: l.data,
+            topics: l.topics,
+            strict: true,
+          }).args,
+        ];
+      } catch {
+        return [];
+      }
+    });
+  if (events.length !== 1 || events[0].messageId !== messageId)
+    throw Error("Bridge delivery event does not match.");
+  return { guid: events[0].guid, hash };
+}
 export function bridgePayload(
   chain: BridgeChain,
   id: Hash,
@@ -200,11 +334,20 @@ export async function readBridgeSnapshot(
   ]);
   return { balance, allowance, paused: bp || rp };
 }
-export type SavedBridge = { chainId: BridgeChain; hash: Hash };
+export type SavedBridge = {
+  chainId: BridgeChain;
+  hash: Hash;
+  dispatchHash?: Hash;
+};
 export type BridgeStore = {
   version: 1;
   transfers: SavedBridge[];
-  pending: (SavedBridge & { action: "approve" | "bridge" | "dispatch" }) | null;
+  pending:
+    | (SavedBridge & {
+        action: "approve" | "bridge" | "dispatch";
+        sourceHash?: Hash;
+      })
+    | null;
 };
 export const emptyBridgeStore = (): BridgeStore => ({
   version: 1,
@@ -221,7 +364,12 @@ export function decodeBridgeStore(raw: string | null): BridgeStore {
         r &&
           typeof r === "object" &&
           [8453, 4663].includes(Reflect.get(r, "chainId")) &&
-          /^0x[\da-f]{64}$/i.test(Reflect.get(r, "hash")),
+          /^0x[\da-f]{64}$/i.test(Reflect.get(r, "hash")) &&
+          ["dispatchHash", "sourceHash"].every(
+            (key) =>
+              Reflect.get(r, key) === undefined ||
+              /^0x[\da-f]{64}$/i.test(Reflect.get(r, key)),
+          ),
       );
     if (
       v?.version !== 1 ||
@@ -238,12 +386,16 @@ export function decodeBridgeStore(raw: string | null): BridgeStore {
       transfers: v.transfers.map((r: SavedBridge) => ({
         chainId: r.chainId,
         hash: r.hash,
+        ...(r.dispatchHash ? { dispatchHash: r.dispatchHash } : {}),
       })),
       pending: v.pending
         ? {
             chainId: v.pending.chainId,
             hash: v.pending.hash,
             action: v.pending.action,
+            ...(v.pending.sourceHash
+              ? { sourceHash: v.pending.sourceHash }
+              : {}),
           }
         : null,
     };

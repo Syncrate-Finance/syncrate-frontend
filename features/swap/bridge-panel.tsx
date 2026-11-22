@@ -35,6 +35,8 @@ import {
   bridgeNetwork,
   readBridgeSnapshot,
   readBridgeTransfer,
+  readBridgeDispatch,
+  quoteBridgeDelivery,
   decodeBridgeStore,
   bridgeStoreKey,
   type BridgeStore,
@@ -42,7 +44,12 @@ import {
   type BridgeChain,
 } from "./bridge-model";
 import styles from "./swap.module.css";
-type Review = { owner: Address; chainId: BridgeChain; amount: bigint } & (
+type Review = {
+  owner: Address;
+  chainId: BridgeChain;
+  amount: bigint;
+  fee: bigint;
+} & (
   | { action: "approve" | "bridge" }
   | { action: "dispatch"; hash: Hash; fee: bigint }
 );
@@ -60,17 +67,36 @@ function Transfer({
   const base = usePublicClient({ chainId: 8453 }),
     remote = usePublicClient({ chainId: 4663 });
   const q = useQuery({
-    queryKey: ["sgld-bridge", owner.toLowerCase(), item.chainId, item.hash],
-    queryFn: () =>
-      readBridgeTransfer(
+    queryKey: [
+      "sgld-bridge",
+      owner.toLowerCase(),
+      item.chainId,
+      item.hash,
+      item.dispatchHash,
+    ],
+    queryFn: async () => {
+      const source = item.chainId === 8453 ? base! : remote!;
+      const transfer = await readBridgeTransfer(
         item.chainId === 8453 ? base! : remote!,
         item.chainId === 8453 ? remote! : base!,
         item.chainId,
         item.hash,
         owner,
-      ),
+      );
+      const dispatch =
+        item.dispatchHash && !transfer.delivered
+          ? await readBridgeDispatch(
+              source,
+              item.chainId,
+              item.dispatchHash,
+              transfer.messageId,
+              owner,
+            )
+          : undefined;
+      return { ...transfer, dispatch };
+    },
     enabled: Boolean(base && remote),
-    refetchInterval: 15000,
+    refetchInterval: (query) => (query.state.data?.delivered ? false : 15000),
     retry: 1,
   });
   return (
@@ -94,13 +120,31 @@ function Transfer({
           : q.data?.delivered
             ? `${displayAmount(q.data.amount, 18)} SGLD delivered`
             : q.data
-              ? `${displayAmount(q.data.amount, 18)} SGLD · Awaiting delivery`
+              ? `${displayAmount(q.data.amount, 18)} SGLD · ${q.data.dispatch ? "In transit" : "Ready to send"}`
               : "Checking transfer…"}
       </p>
-      {q.data && !q.isError && !q.data.delivered && (
+      {q.data?.dispatch && (
+        <a
+          href={`https://layerzeroscan.com/tx/${q.data.dispatch.hash}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Track delivery ↗
+        </a>
+      )}
+      {q.data && !q.isError && !q.data.delivered && !q.data.dispatch && (
         <button disabled={busy} onClick={onSend}>
-          Send delivery
+          Complete bridge
         </button>
+      )}
+      {q.data?.dispatch && !q.data.delivered && (
+        <details className={styles.recovery}>
+          <summary>Delivery taking longer?</summary>
+          <p>Check tracking before retrying. Another delivery fee applies.</p>
+          <button disabled={busy} onClick={onSend}>
+            Review retry
+          </button>
+        </details>
       )}
     </article>
   );
@@ -196,7 +240,7 @@ export function BridgePanel({
       queries.invalidateQueries({ queryKey: ["sgld-snapshot"] }),
     ]);
   }
-  async function run(task: () => Promise<void>) {
+  async function run(task: () => Promise<unknown>) {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
@@ -210,9 +254,11 @@ export function BridgePanel({
           text,
         )
           ? text.split("\n")[0].slice(0, 220)
-          : /rejected|denied/i.test(text)
-            ? "Request cancelled in your wallet."
-            : "Bridge step unavailable. Refresh and inspect existing transactions before retrying.",
+          : /OutOfFunds|insufficient funds|exceeds the balance/i.test(text)
+            ? `Add ETH on ${bridgeNetwork(chainId)} for delivery and network gas.`
+            : /rejected|denied/i.test(text)
+              ? "Request cancelled in your wallet."
+              : "Bridge step unavailable. Refresh and inspect existing transactions before retrying.",
       );
     } finally {
       busyRef.current = false;
@@ -238,6 +284,7 @@ export function BridgePanel({
       },
     });
     let next: BridgeStore = { ...prior, pending: null };
+    let transfer: Awaited<ReturnType<typeof readBridgeTransfer>> | undefined;
     if (receipt.status !== "success" || changed) {
       save(owner, next);
       throw Error(
@@ -254,7 +301,7 @@ export function BridgePanel({
         ].slice(0, 20),
       };
       save(owner, next);
-      await readBridgeTransfer(
+      transfer = await readBridgeTransfer(
         source,
         pending.chainId === 8453 ? remote : base,
         pending.chainId,
@@ -262,25 +309,59 @@ export function BridgePanel({
         owner,
       );
     }
+    if (pending.action === "dispatch" && pending.sourceHash) {
+      const original = await readBridgeTransfer(
+        source,
+        pending.chainId === 8453 ? remote : base,
+        pending.chainId,
+        pending.sourceHash,
+        owner,
+      );
+      await readBridgeDispatch(
+        source,
+        pending.chainId,
+        receipt.transactionHash,
+        original.messageId,
+        owner,
+      );
+      next = {
+        ...next,
+        transfers: next.transfers.map((item) =>
+          item.chainId === pending.chainId && item.hash === pending.sourceHash
+            ? { ...item, dispatchHash: receipt.transactionHash }
+            : item,
+        ),
+      };
+    }
     save(owner, next);
     setOpen(true);
     setMessage(
       pending.action === "bridge"
-        ? "SGLD committed. Send delivery below to complete your transfer."
+        ? "SGLD committed. Confirm delivery in your wallet next."
         : pending.action === "dispatch"
-          ? "Message sent. Waiting for destination confirmation."
+          ? ""
           : "SGLD approved. Continue your bridge.",
     );
     await refresh();
+    return { history: next, transfer };
   }
-  async function send(r: Review, to: Address, data: Hex, value = 0n) {
-    if (!base || !remote || !history)
-      throw Error("Select a supported network.");
+  async function send(
+    r: Review,
+    to: Address,
+    data: Hex,
+    value = 0n,
+    prior = history,
+  ) {
+    if (!base || !remote || !prior) throw Error("Select a supported network.");
     guard(r.owner, r.chainId);
     // Recheck both deployed identities immediately before every signature.
     await readBridgeSnapshot(base, remote, r.chainId, r.owner);
     guard(r.owner, r.chainId);
     const source = r.chainId === 8453 ? base : remote;
+    if ((await source.getBalance({ address: r.owner })) < value)
+      throw Error(
+        `Add ETH on ${bridgeNetwork(r.chainId)} for delivery and network gas.`,
+      );
     await source.call({ account: r.owner, to, data, value });
     const [gas, fee, balance] = await Promise.all([
       source.estimateGas({ account: r.owner, to, data, value }),
@@ -303,11 +384,41 @@ export function BridgePanel({
       maxFeePerGas: fee.maxFeePerGas,
       maxPriorityFeePerGas: fee.maxPriorityFeePerGas,
     });
-    const pending = { chainId: r.chainId, hash, action: r.action };
-    save(r.owner, { ...history, pending });
+    const pending = {
+      chainId: r.chainId,
+      hash,
+      action: r.action,
+      ...(r.action === "dispatch" ? { sourceHash: r.hash } : {}),
+    };
+    save(r.owner, { ...prior, pending });
     setReview(null);
-    setMessage(`Submitted ${hash}. Keep this hash for recovery.`);
-    await finish(r.owner, history, pending);
+    setMessage("Waiting for transaction confirmation…");
+    return await finish(r.owner, prior, pending);
+  }
+  async function checkDeliveryBudget(
+    owner: Address,
+    chain: BridgeChain,
+    amount: bigint,
+    maximum?: bigint,
+  ) {
+    if (!base || !remote) throw Error("Select a supported network.");
+    const source = chain === 8453 ? base : remote;
+    const [fee, balance, gasFees] = await Promise.all([
+      quoteBridgeDelivery(source, chain, owner, amount),
+      source.getBalance({ address: owner }),
+      source.estimateFeesPerGas(),
+    ]);
+    guard(owner, chain);
+    if (maximum !== undefined && fee > maximum)
+      throw Error("Delivery fee increased. Review a new quote.");
+    // Conservative gas reserve for approval, commit and dispatch. Each actual
+    // transaction is also simulated and estimated immediately before signing.
+    const needed = (maximum ?? fee) + 2000000n * gasFees.maxFeePerGas;
+    if (balance < needed)
+      throw Error(
+        `Add ETH on ${bridgeNetwork(chain)}: keep at least ${formatUnits(needed, 18)} ETH for delivery and gas.`,
+      );
+    return fee;
   }
   async function prepare() {
     if (!account || !history || !base || !remote) return;
@@ -318,10 +429,12 @@ export function BridgePanel({
     guard(account, chainId);
     if (fresh.paused) throw Error("Bridge transfers are not open yet.");
     if (fresh.balance < amount) throw Error("Insufficient SGLD balance.");
+    const fee = await checkDeliveryBudget(account, chainId, amount);
     setReview({
       owner: account,
       chainId,
       amount,
+      fee,
       action:
         chainId === 8453 && fresh.allowance < amount ? "approve" : "bridge",
     });
@@ -388,24 +501,36 @@ export function BridgePanel({
       );
       return;
     }
-    const fresh = await readBridgeSnapshot(base, remote, r.chainId, r.owner);
+    let flowHistory = history;
+    if (!flowHistory) return;
+    await checkDeliveryBudget(r.owner, r.chainId, r.amount, r.fee);
+    let fresh = await readBridgeSnapshot(base, remote, r.chainId, r.owner);
     if (fresh.paused || fresh.balance < r.amount)
       throw Error("Bridge availability or balance changed. Review again.");
-    if (r.action === "approve")
-      await send(
-        r,
+    if (r.chainId === 8453 && fresh.allowance < r.amount) {
+      const approved = await send(
+        { ...r, action: "approve" },
         bridgeToken(r.chainId),
         encodeFunctionData({
           abi: erc20Abi,
           functionName: "approve",
           args: [bridgeContract(r.chainId), r.amount],
         }),
+        0n,
+        flowHistory,
       );
-    else {
+      flowHistory = approved.history;
+      await checkDeliveryBudget(r.owner, r.chainId, r.amount, r.fee);
+      fresh = await readBridgeSnapshot(base, remote, r.chainId, r.owner);
+      guard(r.owner, r.chainId);
+      if (fresh.paused || fresh.balance < r.amount)
+        throw Error("Bridge availability or balance changed. Review again.");
+    }
+    {
       if (r.chainId === 8453 && fresh.allowance < r.amount)
         throw Error("Bridge approval changed. Review again.");
-      await send(
-        r,
+      const committed = await send(
+        { ...r, action: "bridge" },
         bridgeContract(r.chainId),
         encodeFunctionData({
           abi: bridgeAbi,
@@ -413,7 +538,37 @@ export function BridgePanel({
             r.chainId === 8453 ? "bridgeToRobinhood" : "bridgeToBase",
           args: [r.amount, r.owner],
         }),
+        0n,
+        flowHistory,
       );
+      const transfer = committed.transfer;
+      if (!transfer || transfer.delivered) return;
+      guard(r.owner, r.chainId);
+      const quote = await source.readContract({
+        address: bridgeContract(r.chainId),
+        abi: rhAbi,
+        functionName: "quoteDispatch",
+        args: [transfer.messageId, RECEIVE_OPTIONS],
+      });
+      if (quote.nativeFee > r.fee)
+        throw Error(
+          "Delivery fee increased. Your transfer is saved; review its delivery fee below.",
+        );
+      setMessage(
+        "Confirm delivery in your wallet. Your SGLD will arrive automatically.",
+      );
+      await send(
+        { ...r, action: "dispatch", hash: transfer.hash },
+        bridgeContract(r.chainId),
+        encodeFunctionData({
+          abi: rhAbi,
+          functionName: "dispatch",
+          args: [transfer.messageId, RECEIVE_OPTIONS],
+        }),
+        r.fee,
+        committed.history,
+      );
+      setMessage("");
     }
   }
   const locked = busy || Boolean(history?.pending);
@@ -434,8 +589,7 @@ export function BridgePanel({
       </summary>
       <div>
         <p className={styles.note}>
-          Transfer SGLD, then send its delivery message. ETH covers gas and
-          delivery.
+          SGLD arrives in the same wallet on the destination network.
         </p>
         {!isMintChain(wallet.chainId) ? (
           <WalletControl compact requiredChainId={null} />
@@ -587,9 +741,7 @@ export function BridgePanel({
                   onChange={(e) => setImportHash(e.target.value)}
                   disabled={locked}
                 />
-                <button disabled={locked || !importHash}>
-                  Import transfer
-                </button>
+                <button disabled={locked || !importHash}>Find transfer</button>
               </form>
             </details>
           </div>
@@ -604,18 +756,16 @@ export function BridgePanel({
       >
         <DialogContent>
           <DialogTitle>
-            {currentReview?.action === "approve"
-              ? "Approve SGLD"
-              : currentReview?.action === "dispatch"
-                ? "Send bridge message"
-                : "Review SGLD bridge"}
+            {currentReview?.action === "dispatch"
+              ? "Complete bridge"
+              : "Review SGLD bridge"}
           </DialogTitle>
           <DialogDescription>
             {currentReview?.action === "approve"
-              ? "Approve only this SGLD amount. You will review a separate bridge transaction afterward."
+              ? "Approve SGLD, then confirm the bridge and delivery fee in your wallet. SGLD arrives automatically."
               : currentReview?.action === "dispatch"
                 ? "Pay for this existing transfer's delivery. Retrying does not create another transfer; a message fee is charged again."
-                : "Your SGLD is locked on Base or burned on Robinhood. Destination settlement requires a separate fee-funded message; it is not immediate."}
+                : "Confirm the bridge, then its delivery fee in your wallet. SGLD arrives automatically; no destination claim is needed."}
           </DialogDescription>
           {currentReview && (
             <>
@@ -624,13 +774,13 @@ export function BridgePanel({
                 {bridgeNetwork(currentReview.chainId)} →{" "}
                 {bridgeNetwork(bridgeTarget(currentReview.chainId))}
               </p>
-              {currentReview.action === "dispatch" && (
+              {
                 <p>
                   Maximum message fee: {formatUnits(currentReview.fee, 18)} ETH.
                   Unused message value returns to your wallet. Network gas is
                   additional.
                 </p>
-              )}
+              }
               <p role="status" className={styles.error}>
                 {error}
               </p>
