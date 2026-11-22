@@ -9,9 +9,9 @@ import { readWalletProjectId } from "./settings";
 export const walletProjectId = readWalletProjectId(
   process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID,
 );
-export const walletNetworks = [base, robinhood] as [
-  typeof base,
+export const walletNetworks = [robinhood, base] as [
   typeof robinhood,
+  typeof base,
 ];
 export const walletAdapter = walletProjectId
   ? new WagmiAdapter({
@@ -30,7 +30,7 @@ export const walletAdapter = walletProjectId
 export const walletConfig =
   walletAdapter?.wagmiConfig ??
   createConfig({
-    chains: [base, robinhood],
+    chains: walletNetworks,
     connectors: [injected()],
     transports: {
       [base.id]: http(base.rpcUrls.default.http[0]),

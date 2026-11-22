@@ -63,18 +63,16 @@ export function SwapPanel() {
   const [activityTarget, setActivityTarget] = useState<HTMLDivElement | null>(
     null,
   );
-  const robinhoodSelected = wallet.isConnected && wallet.chainId === 4663;
+  const robinhoodSelected = !wallet.isConnected || wallet.chainId !== 8453;
   return (
     <div id="buy-sgld">
       <div hidden={robinhoodSelected}>
-        <BaseSwapPanel />
+        <BaseSwapPanel active={!robinhoodSelected} />
       </div>
-      {wallet.isConnected && (
-        <RobinhoodPanel
-          active={robinhoodSelected}
-          activityTarget={activityTarget}
-        />
-      )}
+      <RobinhoodPanel
+        active={robinhoodSelected}
+        activityTarget={activityTarget}
+      />
       {wallet.isConnected && (
         <BridgePanel onActivityTarget={setActivityTarget} />
       )}
@@ -191,7 +189,7 @@ function QueuedPayouts({ account }: { account: Address }) {
   );
 }
 
-function BaseSwapPanel() {
+function BaseSwapPanel({ active }: { active: boolean }) {
   const wallet = useAccount(),
     config = useConfig(),
     client = usePublicClient({ chainId: 8453 });
@@ -236,9 +234,9 @@ function BaseSwapPanel() {
   const query = useQuery({
     queryKey: ["sgld-swap", stablecoin, account?.toLowerCase()],
     queryFn: () => readSwapSnapshot(client!, stablecoin, account),
-    enabled: Boolean(client),
+    enabled: Boolean(client) && active,
     staleTime: 10000,
-    refetchInterval: 15000,
+    refetchInterval: active ? 15000 : false,
     refetchIntervalInBackground: false,
     retry: 1,
   });
