@@ -63,7 +63,7 @@ export function SwapPanel() {
   const [activityTarget, setActivityTarget] = useState<HTMLDivElement | null>(
     null,
   );
-  const robinhoodSelected = !wallet.isConnected || wallet.chainId !== 8453;
+  const robinhoodSelected = wallet.isConnected && wallet.chainId === 4663;
   return (
     <div id="buy-sgld">
       <div hidden={robinhoodSelected}>
