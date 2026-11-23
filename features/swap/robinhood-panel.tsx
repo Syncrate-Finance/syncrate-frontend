@@ -751,12 +751,12 @@ export function RobinhoodPanel({
             Refresh
           </button>
         </div>
-        <p className={styles.note}>
-          Cross-chain settlement · ETH fees on both networks · 0.5% slippage.
-          {mode === "redeem" && data
-            ? ` Redemption fee: ${formatUnits(data.feeBps, 2)}%. Payouts may queue; claim when ready.`
-            : ""}
-        </p>
+        {mode === "redeem" && data && (
+          <p className={styles.note}>
+            Redemption fee: {formatUnits(data.feeBps, 2)}%. Payouts may queue;
+            claim when ready.
+          </p>
+        )}
         {data?.paused && (
           <p className={styles.note} role="status">
             Robinhood requests are not open yet.
