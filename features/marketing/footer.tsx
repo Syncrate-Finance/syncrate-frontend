@@ -28,7 +28,7 @@ export function MarketingFooter() {
                 X (formerly Twitter)
               </a>
               <a
-                href="https://t.me/syncratefi"
+                href="#"
                 target="_blank"
                 rel="noopener noreferrer"
               >
