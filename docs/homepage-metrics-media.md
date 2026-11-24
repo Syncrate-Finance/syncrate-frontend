@@ -4,7 +4,7 @@ Owner decisions, October 29, 2026: update the homepage only, keep the latest wor
 
 ## The Numbers
 
-November 18, 2026 update: the displayed SGLD market cap on the homepage and `/sgld` is the owner's reported $1,000,000 institutional tokenization before onchain launch plus the current onchain supply multiplied by the Chainlink gold price. Both pages use the shared public metrics endpoint, with no visible breakdown. The fixed addition is applied only to SGLD market cap, using integer USD cents. Supply, bullion inventory, sySGLD valuation and transaction pricing are unchanged. Invalid or unavailable chain/oracle data still makes the metric unavailable.
+November 23, 2026 update: the displayed SGLD market cap on the homepage and `/sgld` is the owner's reported $15,000 starting addition plus the current onchain supply multiplied by the Chainlink gold price. This replaces the previously requested $1,000,000 addition. Both pages use the shared public metrics endpoint, with no visible breakdown. The fixed addition is applied only to SGLD market cap, using integer USD cents. Supply, bullion inventory, sySGLD valuation and transaction pricing are unchanged. Invalid or unavailable chain/oracle data still makes the metric unavailable.
 
 The owner explicitly chose a fixed reported bullion inventory of **193 troy oz**, overriding the initial proposal to read reserveCap. The interface labels it as a fixed reported figure. It is not a real-time physical reserve attestation.
 
