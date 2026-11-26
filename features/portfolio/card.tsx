@@ -67,7 +67,7 @@ function PortfolioBalanceCard({ showEarnings }: { showEarnings: boolean }) {
         <Help label="portfolio balance">
           {snapshot
             ? `Your SGLD balance on ${networkName}, read at block ${snapshot.blockNumber.toLocaleString("en-US")}. Dollar valuation is not available yet.`
-            : "Connect a wallet on Base or Robinhood to read its SGLD balance. Portfolio reads require no signature. Minting and redemption require separate wallet confirmations."}
+            : "Connect a wallet on Base to read its SGLD balance. Portfolio reads require no signature. Minting and redemption require separate wallet confirmations."}
         </Help>
       </div>
       <div className={styles.portfolioStatus} role="status">
@@ -75,7 +75,7 @@ function PortfolioBalanceCard({ showEarnings }: { showEarnings: boolean }) {
           "Connect your wallet to view your holdings."}
         {phase === "connecting" && "Connecting to your wallet…"}
         {phase === "wrong-network" &&
-          "Switch your wallet to Base or Robinhood to view SGLD."}
+          "Switch your wallet to Base to view SGLD."}
         {phase === "loading" && "Reading your SGLD balance…"}
         {phase === "error" && (
           <>

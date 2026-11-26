@@ -1,5 +1,9 @@
 # Robinhood-only user fee collection
 
+**Cancelled November26:** owner discontinued Robinhood support. This proposal
+was never implemented or deployed. No relay wallet or funding setup is required.
+Historical recovery and liabilities remain covered in base-only-retirement.md.
+
 Owner decision November23: collect all user-facing settlement fees on Robinhood;
 do not sponsor them from Syncrate's revenue. This document is a development plan,
 not an activated relayer or a deployed contract change.

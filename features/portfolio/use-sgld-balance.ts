@@ -3,13 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useAccount, usePublicClient } from "wagmi";
 import { CHAIN_ID, CONTRACT_ADDRESSES } from "@/config/contracts";
 import { readSgldSnapshot } from "./sgld-read";
-import { isMintChain } from "@/config/networks";
-import { RH } from "@/features/swap/robinhood-model";
-export function useSgldBalance(multichain = false) {
+export function useSgldBalance(_multichain = false) {
   const account = useAccount();
-  const chainId =
-    multichain && isMintChain(account.chainId) ? account.chainId : CHAIN_ID;
-  const networkName = chainId === 4663 ? "Robinhood" : "Base";
+  const chainId = CHAIN_ID;
+  const networkName = "Base";
   const client = usePublicClient({ chainId });
   const address = account.address;
   const enabled =
@@ -20,7 +17,7 @@ export function useSgldBalance(multichain = false) {
     queryKey: [
       "sgld-snapshot",
       chainId,
-      chainId === 4663 ? RH.engine : CONTRACT_ADDRESSES.SGLD_TOKEN,
+      CONTRACT_ADDRESSES.SGLD_TOKEN,
       address?.toLowerCase(),
     ],
     queryFn: () => {

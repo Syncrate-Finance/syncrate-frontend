@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { walletModal } from "./modal";
-import { isMintChain } from "@/config/networks";
+import { isSupportedChain } from "@/config/support";
 
 const subscribe = () => () => {};
 const clientSnapshot = () => true;
@@ -71,7 +71,7 @@ function WalletControls({
                 name: wallet.chain?.name ?? `Chain ${wallet.chainId}`,
                 unsupported:
                   requiredChainId === null
-                    ? !isMintChain(wallet.chainId)
+                    ? !isSupportedChain(wallet.chainId)
                     : wallet.chainId !== requiredChainId,
                 hasIcon: false,
               }

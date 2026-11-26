@@ -4,12 +4,14 @@ import {
   WEEKLY_POOL,
   nextSunday,
   MULTICHAIN_VERSION,
+  BASE_ONLY_VERSION,
   type PointsLedger,
   type PointsEpoch,
   type PointsResponse,
 } from "@/features/points/model";
 import { allocatePoints, EXCLUDED } from "./rewards";
 import { mergeChainWeights } from "./chain-weights";
+import { robinhoodSupportEnd } from "@/config/support";
 
 export function validateLedger(input: unknown): PointsLedger {
   const ledger = ledgerSchema.parse(input);
@@ -20,6 +22,12 @@ export function validateLedger(input: unknown): PointsLedger {
   }
   let expectedStart: string = ledger.start;
   for (const epoch of ledger.epochs) {
+    const previous = ledger.epochs.slice(0, ledger.epochs.indexOf(epoch));
+    if (
+      previous.some((e) => e.version === BASE_ONLY_VERSION) &&
+      epoch.version !== BASE_ONLY_VERSION
+    )
+      throw Error("Cannot revert from the retired-chain settlement policy");
     const start = new Date(epoch.start),
       end = new Date(epoch.end);
     if (
@@ -85,8 +93,17 @@ export function validateLedger(input: unknown): PointsLedger {
       const combined = allocatePoints(mergeChainWeights(epoch.chains));
       if (JSON.stringify(combined.awards) !== JSON.stringify(actual))
         throw Error("Multichain weights do not match points");
-      if (ledger.version !== MULTICHAIN_VERSION)
+      if (
+        ledger.version !== MULTICHAIN_VERSION &&
+        ledger.version !== BASE_ONLY_VERSION
+      )
         throw Error("Multichain epoch requires versioned ledger");
+    } else if (epoch.version === BASE_ONLY_VERSION) {
+      if (
+        start.getTime() < robinhoodSupportEnd * 1000 ||
+        ledger.version !== BASE_ONLY_VERSION
+      )
+        throw Error("Invalid Base-only retirement epoch");
     } else if (
       ledger.epochs
         .slice(0, ledger.epochs.indexOf(epoch))
@@ -108,9 +125,11 @@ export function appendEpoch(input: unknown, epoch: PointsEpoch): PointsLedger {
   return validateLedger({
     ...ledger,
     version:
-      epoch.version === MULTICHAIN_VERSION
-        ? MULTICHAIN_VERSION
-        : ledger.version,
+      epoch.version === BASE_ONLY_VERSION
+        ? BASE_ONLY_VERSION
+        : epoch.version === MULTICHAIN_VERSION
+          ? MULTICHAIN_VERSION
+          : ledger.version,
     epochs: [...ledger.epochs, epoch],
   });
 }
