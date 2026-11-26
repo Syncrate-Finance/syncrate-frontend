@@ -1,14 +1,54 @@
 import path from "node:path";
+import { writeFile } from "node:fs/promises";
 import { formatUnits } from "viem";
 import { USDC_CAMPAIGN, campaignPeriods } from "../features/campaign/model";
 import { calculateCampaign } from "../server/campaign/engine";
 import { writeCampaignExport } from "../server/campaign/export";
+import {
+  assertCampaignExportAllowed,
+  closedCampaignAudit,
+} from "../server/campaign/stopped";
+import { USDC_CAMPAIGN_STOPPED_AT } from "../config/support";
 import {
   observeCampaign,
   publicCampaignSource,
 } from "../server/campaign/source";
 async function main() {
   const args = process.argv.slice(2);
+  if (
+    args[0] === "--audit-stopped" &&
+    args[1] === "--output" &&
+    args.length === 3
+  ) {
+    const stop = Date.parse(USDC_CAMPAIGN_STOPPED_AT) / 1000;
+    const observation = await observeCampaign(
+      publicCampaignSource(false),
+      new Date(),
+      { start: Date.parse(USDC_CAMPAIGN.start) / 1000, end: stop },
+    );
+    if (!observation || observation.asOf < stop)
+      throw Error("Campaign stop is not verified yet");
+    const report = {
+      ...closedCampaignAudit(observation.events, observation.asOf),
+      anchors: observation.anchors,
+    };
+    await writeFile(
+      path.resolve(args[2]),
+      JSON.stringify(report, null, 2) + "\n",
+      { flag: "wx" },
+    );
+    console.log(
+      JSON.stringify({
+        stoppedAt: report.stoppedAt,
+        mode: report.mode,
+        wallets: new Set(
+          report.periods.flatMap((p) => p.weights.map((r) => r.address)),
+        ).size,
+        noAwardsPublished: true,
+      }),
+    );
+    return;
+  }
   if (args[0] === "--verify-sources" && args.length === 1) {
     const now = new Date(),
       end = Math.floor(now.getTime() / 1000) - 3600,
@@ -42,8 +82,9 @@ async function main() {
     args[2] !== "--output"
   )
     throw Error(
-      "Use --verify-sources, or --week 1..4 --output PATH. This tool never sends funds.",
+      "Use --audit-stopped --output FILE for historical weights only, or --verify-sources. Payout exports are closed. This tool never sends funds.",
     );
+  assertCampaignExportAllowed();
   const period = campaignPeriods()[Number(args[1]) - 1],
     end = Date.parse(period.end) / 1000;
   if (Date.now() / 1000 < end)

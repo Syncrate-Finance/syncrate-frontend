@@ -1,5 +1,10 @@
 import { CONTRACT_ADDRESSES } from "@/config/contracts";
-import { MULTICHAIN_VERSION, type PointsEpoch } from "@/features/points/model";
+import {
+  BASE_ONLY_VERSION,
+  MULTICHAIN_VERSION,
+  type PointsEpoch,
+} from "@/features/points/model";
+import { robinhoodPointsWindow } from "@/config/support";
 import { calculateBaseHoldingsWeek, pointsClient } from "./chain";
 import { readRobinhoodHoldings, type ChainEvidence } from "./robinhood";
 import { allocatePoints } from "./rewards";
@@ -13,8 +18,14 @@ export async function calculateMultichainWeek(
   progress: (message: string) => void,
 ): Promise<PointsEpoch> {
   const base = await calculateBaseHoldingsWeek(client, start, end, progress);
+  const remoteWindow = robinhoodPointsWindow(start, end);
+  if (!remoteWindow) return { ...base.epoch, version: BASE_ONLY_VERSION };
   // An unavailable second chain fails the whole week; it never silently gets zero weight.
-  const remote = await readRobinhoodHoldings(start, end, progress);
+  const remote = await readRobinhoodHoldings(
+    remoteWindow.start,
+    remoteWindow.end,
+    progress,
+  );
   const chains: [ChainEvidence, ChainEvidence] = [
     {
       chainId: 8453,

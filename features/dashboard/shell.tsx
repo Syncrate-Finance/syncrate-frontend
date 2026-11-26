@@ -62,12 +62,7 @@ export function WalletControl({
           (requiredChainId === null
             ? chain?.unsupported
             : chain?.id !== requiredChainId);
-        const networkName =
-          requiredChainId === 4663
-            ? "Robinhood"
-            : requiredChainId === 8453
-              ? "Base"
-              : "a supported network";
+        const networkName = "Base";
         return (
           <Button
             type="button"

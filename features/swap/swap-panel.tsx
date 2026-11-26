@@ -48,34 +48,10 @@ import {
   type PendingSwap,
 } from "./pending";
 import styles from "./swap.module.css";
-import dynamic from "next/dynamic";
-const RobinhoodPanel = dynamic(
-  () => import("./robinhood-panel").then((module) => module.RobinhoodPanel),
-  { loading: () => null },
-);
-const BridgePanel = dynamic(
-  () => import("./bridge-panel").then((module) => module.BridgePanel),
-  { loading: () => null },
-);
-
 export function SwapPanel() {
-  const wallet = useAccount();
-  const [activityTarget, setActivityTarget] = useState<HTMLDivElement | null>(
-    null,
-  );
-  const robinhoodSelected = wallet.isConnected && wallet.chainId === 4663;
   return (
     <div id="buy-sgld">
-      <div hidden={robinhoodSelected}>
-        <BaseSwapPanel active={!robinhoodSelected} />
-      </div>
-      <RobinhoodPanel
-        active={robinhoodSelected}
-        activityTarget={activityTarget}
-      />
-      {wallet.isConnected && (
-        <BridgePanel onActivityTarget={setActivityTarget} />
-      )}
+      <BaseSwapPanel active />
     </div>
   );
 }

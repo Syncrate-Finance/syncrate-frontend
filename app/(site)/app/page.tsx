@@ -37,15 +37,6 @@ const CHAIN_CONFIGS: Record<number, ChainConfig> = {
     mintController: '0x37c0078D297243A22ac247cd93f1cafed9Dbe461', 
     defaultAsset: 'USDC',
   },
-  4663: {
-    stablecoins: {
-      USDG: { address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', decimals: 18 },
-    },
-    sgld: '0x0000000000000000000000000000000000000000', 
-    goldPriceFeed: '0x1F954Dc24a49708C26E0C1777f16750B5C6d5a2c', 
-    mintController: '0x0000000000000000000000000000000000000000', 
-    defaultAsset: 'USDG',
-  },
 };
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;

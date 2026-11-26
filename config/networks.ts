@@ -14,6 +14,7 @@ export const robinhood = defineChain({
   },
 });
 export type MintChainId = 8453 | 4663;
+/** Historical transport IDs only. Active wallet support uses config/support.ts. */
 export function isMintChain(id: number | undefined): id is MintChainId {
   return id === 8453 || id === 4663;
 }

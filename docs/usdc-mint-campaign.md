@@ -1,5 +1,11 @@
 # New-mint USDC campaign
 
+**STOPPED by owner November26 at16:43:21UTC.** No new USDC accrual or future
+weekly allocation is offered. The public promotion is removed; the API returns
+stopped metadata. Original policy and chain records below remain historical.
+Use `--audit-stopped --output FILE` for verified pre-stop weights only. Payout
+exports are closed until historical settlement is reviewed. See base-only-retirement.md.
+
 Owner-approved policy, November 22, 2026. This campaign is separate from Sync
 Points. Existing points, old awards, Sunday workflows and LP multipliers are
 unchanged and never enter the USDC calculation.

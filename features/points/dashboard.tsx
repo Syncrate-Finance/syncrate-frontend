@@ -27,7 +27,6 @@ import {
   type PointsAccount,
 } from "./model";
 import styles from "./points.module.css";
-import { CampaignRewards } from "@/features/campaign/rewards-card";
 
 function date(value: string) {
   return new Intl.DateTimeFormat("en", {
@@ -60,7 +59,7 @@ export function AccountSummary({ account }: { account: PointsAccount }) {
           <Wallet size={13} />
           {shortWallet(account.address)}
         </span>
-        <span className={styles.baseLabel}>Base + Robinhood</span>
+        <span className={styles.baseLabel}>Base</span>
       </div>
       <span className={styles.smallLabel}>YOUR TOTAL POINTS</span>
       <strong className={styles.total}>{formatPoints(account.total)}</strong>
@@ -344,7 +343,6 @@ export function PointsDashboard() {
   return (
     <DashboardShell active="points">
       <main id="main-content" className={styles.container}>
-        <CampaignRewards />
         <div className={styles.topGrid}>
           <section className={styles.hero} aria-labelledby="points-title">
             <h1 id="points-title">
@@ -354,8 +352,8 @@ export function PointsDashboard() {
             </h1>
             <p>
               Share 10 million SYNC points each Sunday, based on how much SGLD
-              on Base and Robinhood you hold throughout the week. Eligible
-              Uniswap liquidity receives 3× weighting.
+              on Base you hold throughout the week. Eligible Uniswap liquidity
+              receives 3× weighting.
             </p>
           </section>
           <section className={styles.summary} aria-labelledby="summary-title">
@@ -412,7 +410,7 @@ export function PointsDashboard() {
               {holdings.phase === "disconnected"
                 ? "Connect to read your holdings"
                 : holdings.phase === "wrong-network"
-                  ? "Switch to Base or Robinhood for live holdings"
+                  ? "Switch to Base for live holdings"
                   : holdings.phase === "error"
                     ? "Balance temporarily unavailable"
                     : "Wallet holdings receive 1× weighting"}
@@ -462,8 +460,8 @@ export function PointsDashboard() {
               <div>
                 <h3>SGLD in your wallet</h3>
                 <p>
-                  Hold SGLD on Base or Robinhood. Your time-weighted balance
-                  counts automatically.
+                  Hold SGLD on Base. Your time-weighted balance counts
+                  automatically.
                 </p>
               </div>
               <strong className={styles.multiplier}>1×</strong>
