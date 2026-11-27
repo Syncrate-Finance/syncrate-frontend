@@ -159,9 +159,8 @@ export function MarketingHomepage() {
                 sySGLD
               </span>
               <h3>
-                Earn on
+                Earn on your gold.
                 <br />
-                your gold.
               </h3>
               <p>
                 sySGLD is Syncrate's yield-bearing gold asset. Stake SGLD for 30
