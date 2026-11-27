@@ -89,7 +89,7 @@ export function MarketingHomepage() {
         >
           <div className={styles.sectionIntro}>
             <h2 id="products-heading">
-              An enduring asset.
+              A trusted asset.
               <br />
               <span>An easy way to access it.</span>
             </h2>
@@ -227,11 +227,11 @@ export function MarketingHomepage() {
           aria-labelledby="faq-heading"
         >
           <div>
-            <p className={styles.kicker}>A LITTLE MORE CLARITY.</p>
+          
             <h2 id="faq-heading">
-              Gold.
+              FAQs.
               <br />
-              <span>Simply explained.</span>
+              <span></span>
             </h2>
           </div>
           <div className={styles.questions}>
@@ -262,9 +262,9 @@ export function MarketingHomepage() {
         <section className={styles.finalCta}>
           <div className={styles.ctaGlow} aria-hidden="true" />
           <h2>
-            Your gold.
+            Tokenized gold.
             <br />
-            <span>Your next move.</span>
+            <span>Built for DeFi.</span>
           </h2>
           <a className={styles.primary} href={APP_ORIGIN}>
             Open the app
