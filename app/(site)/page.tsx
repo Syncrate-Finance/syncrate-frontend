@@ -44,7 +44,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       };
 }
 export async function generateViewport(props: PageProps) {
-  return { themeColor: (await appRequest(props)).app ? "#f5f7f8" : "#f7f7f0" };
+  return { themeColor: (await appRequest(props)).app ? "#f5f7f8" : "#090b09" };
 }
 export default async function HomePage(props: PageProps) {
   const { app, query } = await appRequest(props);

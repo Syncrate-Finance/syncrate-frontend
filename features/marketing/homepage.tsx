@@ -1,372 +1,317 @@
-import { APP_ORIGIN } from "@/config/site";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight, ArrowRight, Plus } from "lucide-react";
 import { GeistSans } from "geist/font/sans";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Coins,
-  Vault,
-  ClipboardCheck,
-} from "lucide-react";
-import { MarketingHeader } from "./interactions";
-import { MarketingFooter } from "./footer";
-import { PartnerMarquee } from "./partners";
-import { SysgldIcon } from "./product-icon";
-import { HomepageNumbers } from "./numbers";
-import { listPublishedArticles } from "@/server/services/content";
-import styles from "./marketing.module.css";
-export async function MarketingHomepage() {
-  let articles: Awaited<ReturnType<typeof listPublishedArticles>>["docs"] = [];
-  let contentUnavailable = false;
-  try {
-    articles = (await listPublishedArticles()).docs.slice(0, 3);
-  } catch {
-    contentUnavailable = true;
-  }
+import { APP_ORIGIN } from "@/config/site";
+import { HomeNavigation, HomeMetrics } from "./home-controls";
+import styles from "./home-dark.module.css";
+
+const documents = [
+  {
+    label: "Smart contract audit",
+    title: "AstraSec",
+    href: "https://github.com/Syncrate-Finance/audits/blob/main/AstraSec-AuditReport-Syncrate-SGLD.pdf.pdf",
+  },
+  {
+    label: "Physical gold",
+    title: "Asset statement",
+    href: "/Syncrate_Gold_Procurement_Alluca_Gold.pdf",
+  },
+  {
+    label: "Gold inventory",
+    title: "Bureau Veritas",
+    href: "/Syncrate_Gold_Bureau_Veritas_Audit_Jun_2026.pdf",
+  },
+];
+const partners = [
+  { name: "Alluca Gold", image: "/alluca.png" },
+  { name: "Chainlink", image: "/chainlink.PNG" },
+  { name: "Amanat Vaults", image: "/amanat.png" },
+  { name: "Saffron", image: "/saffron.PNG" },
+  { name: "Uniswap", image: "/uniswap.PNG" },
+  { name: "Bureau Veritas", image: "/veritas.png" },
+];
+
+export function MarketingHomepage() {
   return (
-    <div
-      className={`${styles.marketing} ${styles.homepage} ${GeistSans.variable}`}
-    >
-      <a href="#main-content" className={styles.skipLink}>
+    <div className={`${styles.page} ${GeistSans.variable}`}>
+      <a className={styles.skip} href="#main-content">
         Skip to content
       </a>
-      <MarketingHeader />
+      <HomeNavigation />
       <main id="main-content">
-        <section
-          className={`${styles.container} ${styles.hero}`}
-          aria-labelledby="home-heading"
-        >
-          <div className={styles.heroCopy} style={{ gridColumn: "1 / -1" }}>
+        <section className={styles.hero} aria-labelledby="home-heading">
+          <div className={styles.corners} aria-hidden="true">
+            {[0, 1, 2, 3].map((n) => (
+              <div key={n} className={styles.corner}>
+                <i />
+                <i />
+                <i />
+              </div>
+            ))}
+          </div>
+          <div className={styles.heroContent}>
+            <p className={styles.kicker}>PHYSICAL GOLD. DIGITAL FREEDOM.</p>
             <h1 id="home-heading">
-              <span>Tokenized gold,</span>
-              <span>
-                built for <em>DeFi.</em>
-              </span>
+              Gold, built for
+              <br />
+              <span>what comes next.</span>
             </h1>
             <p className={styles.heroDescription}>
-              Syncrate channels onchain capital into productive real-world
-              assets, delivering transparent, gold-backed yield built on DeFi
-              rails.
+              Real gold in your wallet.
+              <br />
+              Hold it. Move it. Put it to work.
             </p>
-            <div className={styles.heroActions}>
-              <Link href={APP_ORIGIN} className={styles.primaryButton}>
-                Explore SGLD
-              </Link>
-              <a href="mailto:team@syncrate.org" className={styles.businessButton}>
-                Talk to our team
+            <div className={styles.actions}>
+              <a className={styles.primary} href={APP_ORIGIN}>
+                Buy SGLD <ArrowUpRight size={18} />
               </a>
+              <Link className={styles.secondary} href="/sgld">
+                Discover SGLD <ArrowRight size={18} />
+              </Link>
             </div>
           </div>
+          <HomeMetrics />
         </section>
         <section
           id="products"
           className={`${styles.container} ${styles.products}`}
           aria-labelledby="products-heading"
         >
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.eyebrow}>PRODUCT</p>
-              <h2 id="products-heading">
-                One foundation.
-                <br />
-                Different possibilities.
-              </h2>
-            </div>
+          <div className={styles.sectionIntro}>
+            <p className={styles.kicker}>THE GOLD. THE POSSIBILITIES.</p>
+            <h2 id="products-heading">
+              An enduring asset.
+              <br />
+              <span>A new way to hold it.</span>
+            </h2>
           </div>
-          <div className={styles.productGrid}>
-            <article className={styles.sgldProduct}>
-              <div className={styles.productTop}>
-                <span className={styles.productLabel}></span>
-                <span></span>
-              </div>
-              <div className={styles.sgldHeading}>
-                <Image src="/SGLD-icon.png" width={68} height={68} alt="" />
-                <h3>SGLD</h3>
-              </div>
-              <h4>
-                Physical gold.
+          <article className={styles.product}>
+            <div className={styles.productCopy}>
+              <span className={styles.assetLabel}>
+                <Image src="/SGLD-icon.png" width={32} height={32} alt="" />{" "}
+                SGLD
+              </span>
+              <h3>
+                Real gold.
                 <br />
-                Digital possibilities.
-              </h4>
+                Always within reach.
+              </h3>
               <p>
-                Each Syncrate Gold (SGLD) is backed 1:1 by LMBA-standard
-                physical gold bars, held in secure vaults with reputable
-                custodians in the United Arab Emirates.
+                One SGLD represents one troy ounce of physical gold, held in
+                secure custody in the UAE. Own a fraction. Transfer it onchain.
+                Make gold part of your everyday portfolio.
               </p>
-              <div className={styles.productLinks}>
-                <a className={styles.primaryButton} href={APP_ORIGIN}>
-                  Buy SGLD
+              <div className={styles.actions}>
+                <a className={styles.primary} href={APP_ORIGIN}>
+                  Explore SGLD <ArrowUpRight size={18} />
                 </a>
-                <Link className={styles.productInfoButton} href="/sgld">
-                  Learn more about SGLD
+                <Link className={styles.textLink} href="/sgld">
+                  Learn more <ArrowRight size={17} />
                 </Link>
               </div>
-              <div className={styles.productTechnical}>
-                <a
-                  href="https://basescan.org/token/0x10C5E0643bCc6C915Cad0335f70A96c1532766eb"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Basescan
-                  <ArrowUpRight size={12} />
-                </a>
+            </div>
+            <div className={styles.goldVisual}>
+              <Image
+                src="/images/gold-bullion-still.webp"
+                fill
+                sizes="(max-width: 760px) 100vw, 50vw"
+                alt="Physical gold bullion bars"
+                className={styles.goldPhoto}
+              />
+              <div className={styles.coin}>
+                <Image
+                  src="/SGLD-icon.png"
+                  width={244}
+                  height={244}
+                  sizes="(max-width: 760px) 160px, 244px"
+                  alt="Syncrate Gold SGLD"
+                />
               </div>
-            </article>
-            <article id="financing" className={styles.yieldProduct}>
-              <div className={styles.productTop}>
-                <span className={styles.productLabel}></span>
-                <span></span>
-              </div>
-              <div className={styles.sgldHeading}>
-                <SysgldIcon />
-                <h3>sySGLD</h3>
-              </div>
-              <h4>
-                Yield, funded by
+              <span className={styles.visualCaption}>
+                PHYSICAL VALUE. ONCHAIN POSSIBILITIES.
+              </span>
+            </div>
+          </article>
+          <article className={`${styles.product} ${styles.yieldProduct}`}>
+            <div className={styles.yieldVisual} aria-hidden="true">
+              <div className={styles.orbit} />
+              <div className={styles.orbit} />
+              <div className={styles.orbit} />
+              <Image
+                src="/sySGLD-icon.png"
+                width={230}
+                height={230}
+                sizes="(max-width: 760px) 160px, 230px"
+                alt=""
+              />
+              <span className={styles.term}>30 DAYS / 90 DAYS</span>
+            </div>
+            <div className={styles.productCopy}>
+              <span className={styles.assetLabel}>
+                <Image src="/sySGLD-icon.png" width={32} height={32} alt="" />{" "}
+                sySGLD
+              </span>
+              <h3>
+                Earn on
                 <br />
-                the gold market.
-              </h4>
+                your gold.
+              </h3>
               <p>
-                sySGLD is Syncrate's yield-bearing gold asset, generating yield
-                from short term gold leasing with reputable gold resellers and
-                bullion banks in the UAE.
+                Stake SGLD for 30 or 90 days and receive sySGLD. Yield comes
+                from gold leasing with vetted counterparties and is paid in
+                SGLD.
               </p>
-              <div className={styles.productLinks}>
-                <a className={styles.primaryButton} href={APP_ORIGIN + "/stake"}>
-                  Explore sySGLD
+              <div className={styles.actions}>
+                <a className={styles.primary} href={APP_ORIGIN + "/stake"}>
+                  Explore sySGLD <ArrowUpRight size={18} />
                 </a>
-                <Link href="/sysgld" className={styles.productInfoButton}>
-                  Understand sySGLD
+                <Link className={styles.textLink} href="/sysgld">
+                  How it works <ArrowRight size={17} />
                 </Link>
               </div>
-            </article>
-          </div>
-        </section>
-        <section
-          id="audits"
-          className={`${styles.container} ${styles.insights}`}
-          aria-labelledby="audits-heading"
-        >
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.eyebrow}>SMART CONTRACT SECURITY</p>
-              <h2 id="audits-heading">Audits</h2>
             </div>
-          </div>
-          <div className={styles.documentList}>
-            <a
-              href="https://github.com/Syncrate-Finance/audits/blob/main/AstraSec-AuditReport-Syncrate-SGLD.pdf.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className={styles.documentNumber}>01</span>
-              <div>
-                <span className={styles.documentType}>SMART CONTRACT AUDIT</span>
-                <h3>AstraSec · SGLD</h3>
-                <p>Read the audit report on GitHub</p>
-              </div>
-              <ArrowUpRight size={22} strokeWidth={1.3} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-        <section className={styles.container} aria-label="Syncrate numbers">
-          <HomepageNumbers />
-        </section>
-        <section
-          id="approach"
-          className={styles.approach}
-          aria-labelledby="approach-heading"
-        >
-          <div className={styles.container}>
-            <div className={styles.approachIntro}>
-              <div>
-                <p className={styles.eyebrow}>DESIGN</p>
-                <h2 id="approach-heading">
-                  Real gold.
-                  <br />A connected system.
-                </h2>
-              </div>
-            </div>
-            <div className={styles.process}>
-              {[
-                {
-                  number: "",
-                  title: "Gold Sourcing",
-                  copy: "The underlying gold backing SGLD and sySGLD is sourced directly from Sharjah Refinery through a partnership with Alluca Gold, a DMCC-licensed gold trading company.",
-                  href: "#transparency",
-                  cta: "See asset statements",
-                  Icon: Coins,
-                },
-                {
-                  number: "",
-                  title: "Custody",
-                  copy: "The underlying gold backing SGLD is held in secure custodial storage with Amanat Vaults, a leading custodian in the UAE.",
-                  href: "#transparency",
-                  cta: "See custody reports",
-                  Icon: Vault,
-                },
-                {
-                  number: "",
-                  title: "Transparency",
-                  copy: "Syncrate conducts bi-annual inventory audit with Bureau Veritas, ensuring every circulating SGLD and sySGLD is always backed by physical gold bars.",
-                  href: APP_ORIGIN,
-                  cta: "Read audit reports",
-                  Icon: ClipboardCheck,
-                },
-              ].map(({ number, title, copy, href, cta, Icon }) => (
-                <article key={title}>
-                  <span className={styles.processNumber}>{number}</span>
-                  <Icon
-                    className={styles.processIcon}
-                    size={28}
-                    strokeWidth={1.1}
-                  />
-                  <h3>{title}</h3>
-                  <p>{copy}</p>
-                  <Link href={href}>
-                    {cta}
-                    <ArrowUpRight size={15} />
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </div>
+          </article>
         </section>
         <section
           id="transparency"
-          className={styles.transparency}
-          aria-labelledby="transparency-heading"
+          className={`${styles.container} ${styles.verification}`}
+          aria-labelledby="verify-heading"
         >
-          <div className={`${styles.container} ${styles.documentGrid}`}>
-            <div className={styles.documentIntro}>
-              <p className={styles.eyebrow}>TRANSPARENCY</p>
-              <h2 id="transparency-heading">
-                Trust starts
+          <div className={styles.verifyHeading}>
+            <div>
+              <p className={styles.kicker}>TRANSPARENCY, BUILT IN.</p>
+              <h2 id="verify-heading">
+                Real gold.
                 <br />
-                with context.
+                <span>Open to verification.</span>
               </h2>
-              <p>
-                SGLD and sySGLD is built with transparency in mind. Our
-                transparency dashboard brings the sourcing, custody and asset
-                statement of Syncrate's gold bullion together.
-              </p>
             </div>
-            <div className={styles.documentList}>
-              {[
-                {
-                  number: "01",
-                  title: "Audit Reports",
-                  detail: "By Bureau Veritas · 2026",
-                  href: "https://syncrate-1.gitbook.io/syncrate-docs/sgld/asset-verification",
-                },
-                {
-                  number: "02",
-                  title: "Asset Statements",
-                  detail: "By Alluca Gold",
-                  href: "/Syncrate_Gold_Procurement_Alluca_Gold.pdf",
-                  type: "PDF",
-                },
-                {
-                  number: "03",
-                  title: "The sySGLD Framework",
-                  detail: "Our gold financing arrangements",
-                  href: "/sysgld",
-                },
-              ].map((doc) => (
-                <a
-                  key={doc.number}
-                  href={doc.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+            <p>
+              Explore the gold behind SGLD
+              <br />
+              and the contracts that power it.
+            </p>
+          </div>
+          <div id="audits" className={styles.documents}>
+            {documents.map((d) => (
+              <a
+                key={d.title}
+                href={d.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{d.label}</span>
+                <h3>{d.title}</h3>
+                <ArrowUpRight size={25} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <a
+            className={styles.contractLink}
+            href="https://basescan.org/token/0x10C5E0643bCc6C915Cad0335f70A96c1532766eb"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View the SGLD contract <ArrowUpRight size={16} />
+          </a>
+        </section>
+        <section className={styles.partners} aria-labelledby="partners-heading">
+          <h2 id="partners-heading">Building with</h2>
+          <div className={styles.partnerWindow}>
+            <div className={styles.partnerTrack}>
+              {[false, true].map((duplicate) => (
+                <ul
+                  key={String(duplicate)}
+                  aria-hidden={duplicate ? true : undefined}
+                  aria-label={duplicate ? undefined : "Syncrate ecosystem"}
                 >
-                  <span className={styles.documentNumber}>{doc.number}</span>
-                  <div>
-                    <span className={styles.documentType}>{doc.type}</span>
-                    <h3>{doc.title}</h3>
-                    <p>{doc.detail}</p>
-                  </div>
-                  <ArrowUpRight size={22} strokeWidth={1.3} />
-                </a>
+                  {partners.map((p) => (
+                    <li key={p.name}>
+                      <Image
+                        src={p.image}
+                        width={140}
+                        height={55}
+                        alt={duplicate ? "" : p.name}
+                      />
+                    </li>
+                  ))}
+                </ul>
               ))}
-              <p className={styles.documentNote}>
-                Documents reflect their stated dates and scope and are subject
-                to change.
-              </p>
             </div>
           </div>
         </section>
         <section
-          id="insights"
-          className={`${styles.container} ${styles.insights}`}
-          aria-labelledby="insights-heading"
+          id="faq"
+          className={`${styles.container} ${styles.faq}`}
+          aria-labelledby="faq-heading"
         >
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.eyebrow}>BLOG</p>
-              <h2 id="insights-heading">The evolving gold story.</h2>
-            </div>
-            <Link className={styles.textLink} href="/insights">
-              All insights
-              <ArrowRight size={16} />
-            </Link>
+          <div>
+            <p className={styles.kicker}>A LITTLE MORE CLARITY.</p>
+            <h2 id="faq-heading">
+              Gold.
+              <br />
+              <span>Simply explained.</span>
+            </h2>
           </div>
-          {contentUnavailable && (
-            <p className={styles.contentNotice}>
-              Latest updates are temporarily unavailable. Our earlier articles
-              are available below.
-            </p>
-          )}
-          <div className={styles.insightGrid}>
+          <div className={styles.questions}>
             {[
-              ...articles.map((article) => ({
-                title: article.title,
-                href: `/insights/${article.slug}`,
-                label: "SYNCRATE INSIGHT",
-                summary:
-                  article.summary ??
-                  "Read the latest perspective from Syncrate.",
-              })),
-              {
-                title: "SGLD is live: gold, built for DeFi",
-                href: "/blog/sgld-is-live",
-                label: "ANNOUNCEMENT · JUL 2026",
-                summary:
-                  "Meet Syncrate Gold and the next step in bringing physical gold to onchain finance.",
-              },
-              {
-                title: "Rethinking the gold thesis",
-                href: "/blog/rethinking-the-gold-thesis",
-                label: "PERSPECTIVE · JUL 2026",
-                summary:
-                  "A closer look at gold’s role, its opportunity cost and what comes next.",
-              },
-            ]
-              .slice(0, 3)
-              .map((article, index) => (
-                <Link
-                  key={article.href}
-                  href={article.href}
-                  className={styles.insightCard}
-                >
-                  <span className={styles.eyebrow}>{article.label}</span>
-                  <h3>{article.title}</h3>
-                  <p>{article.summary}</p>
-                  <div>
-                    <span>Read the story</span>
-                    <ArrowUpRight size={20} strokeWidth={1.3} />
-                  </div>
-                  <span className={styles.articleNumber} aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </Link>
-              ))}
+              [
+                "What is SGLD?",
+                "SGLD is Syncrate’s gold-backed token. Each token represents one troy ounce of physical gold held in secure custody in the UAE, and can be held and transferred in your wallet.",
+              ],
+              [
+                "How do I buy SGLD?",
+                "Open the Syncrate app, connect your wallet on Base, and mint SGLD with USDC or USDT. You can also redeem SGLD through the app.",
+              ],
+              [
+                "How does sySGLD earn yield?",
+                "When you stake SGLD, the underlying gold is leased to vetted counterparties. Interest collected from those leases funds yield paid in SGLD. Yield is variable, and withdrawals follow your chosen 30 or 90 day term.",
+              ],
+            ].map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <Plus size={20} aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
         </section>
-        <PartnerMarquee />
+        <section className={styles.finalCta}>
+          <div className={styles.ctaGlow} aria-hidden="true" />
+          <h2>
+            Your gold.
+            <br />
+            <span>Your next move.</span>
+          </h2>
+          <a className={styles.primary} href={APP_ORIGIN}>
+            Open the app <ArrowUpRight size={18} />
+          </a>
+        </section>
       </main>
-
-      <MarketingFooter />
+      <footer className={styles.footer}>
+        <a href="/" aria-label="Syncrate home">
+          <Image
+            src="/logo.png"
+            width={38}
+            height={38}
+            alt="Syncrate"
+            className={styles.logo}
+          />
+        </a>
+        <nav aria-label="Footer navigation">
+          <Link href="/insights">Insights</Link>
+          <a href="https://syncrate-1.gitbook.io/syncrate-docs/">
+            Documentation
+          </a>
+          <a href="mailto:team@syncrate.org">Talk to our team</a>
+          <a href="https://x.com/syncratefinance">X</a>
+          <Link href="/terms">Terms & disclosures</Link>
+        </nav>
+        <span>© {new Date().getFullYear()} Syncrate</span>
+      </footer>
     </div>
   );
 }
