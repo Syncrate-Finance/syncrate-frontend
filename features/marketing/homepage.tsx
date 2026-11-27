@@ -6,6 +6,9 @@ import { APP_ORIGIN } from "@/config/site";
 import { HomeNavigation, HomeMetrics } from "./home-controls";
 import styles from "./home-dark.module.css";
 
+// Replace with the fundraising announcement permalink when published.
+const BOLTS_ANNOUNCEMENT_URL = "https://x.com";
+
 const documents = [
   {
     label: "Smart contract audit",
@@ -74,17 +77,16 @@ export function MarketingHomepage() {
           <div className={styles.backing}>
             <span>Backed by</span>
             <a
-              href="https://boltscapital.com"
+              href={BOLTS_ANNOUNCEMENT_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Bolts Capital"
             >
-              <Image
-                src="/bolts-capital.svg"
-                width={32}
-                height={38}
-                alt="Bolts Capital"
-              />
+              <Image src="/bolts-capital.svg" width={32} height={38} alt="" />
+              <span className={styles.backerName}>
+                <span>bolts</span>
+                <span>capital</span>
+              </span>
             </a>
           </div>
           <HomeMetrics />
