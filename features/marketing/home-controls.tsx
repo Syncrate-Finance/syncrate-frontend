@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { APP_ORIGIN } from "@/config/site";
 import type { PublicMetrics } from "@/features/metrics/types";
@@ -46,7 +46,7 @@ export function HomeNavigation() {
         <a href="#faq">FAQs</a>
       </nav>
       <a className={styles.headerCta} href={APP_ORIGIN}>
-        Open app <ArrowUpRight size={16} />
+        Open app
       </a>
       <button
         ref={menuButton}
