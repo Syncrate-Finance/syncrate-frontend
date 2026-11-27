@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { GeistSans } from "geist/font/sans";
 import { APP_ORIGIN } from "@/config/site";
 import { HomeNavigation, HomeMetrics } from "./home-controls";
@@ -64,10 +64,10 @@ export function MarketingHomepage() {
             </p>
             <div className={styles.actions}>
               <a className={styles.primary} href={APP_ORIGIN}>
-                Buy SGLD <ArrowUpRight size={18} />
+                Buy SGLD
               </a>
               <Link className={styles.secondary} href="/sgld">
-                Discover SGLD <ArrowRight size={18} />
+                Discover SGLD
               </Link>
             </div>
           </div>
@@ -104,10 +104,10 @@ export function MarketingHomepage() {
               </p>
               <div className={styles.actions}>
                 <a className={styles.primary} href={APP_ORIGIN}>
-                  Explore SGLD <ArrowUpRight size={18} />
+                  Explore SGLD
                 </a>
                 <Link className={styles.textLink} href="/sgld">
-                  Learn more <ArrowRight size={17} />
+                  Learn more
                 </Link>
               </div>
             </div>
@@ -164,10 +164,10 @@ export function MarketingHomepage() {
               </p>
               <div className={styles.actions}>
                 <a className={styles.primary} href={APP_ORIGIN + "/stake"}>
-                  Explore sySGLD <ArrowUpRight size={18} />
+                  Explore sySGLD
                 </a>
                 <Link className={styles.textLink} href="/sysgld">
-                  How it works <ArrowRight size={17} />
+                  How it works
                 </Link>
               </div>
             </div>
@@ -203,7 +203,6 @@ export function MarketingHomepage() {
               >
                 <span>{d.label}</span>
                 <h3>{d.title}</h3>
-                <ArrowUpRight size={25} aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -213,7 +212,7 @@ export function MarketingHomepage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            View the SGLD contract <ArrowUpRight size={16} />
+            View the SGLD contract
           </a>
         </section>
         <section className={styles.partners} aria-labelledby="partners-heading">
@@ -287,7 +286,7 @@ export function MarketingHomepage() {
             <span>Your next move.</span>
           </h2>
           <a className={styles.primary} href={APP_ORIGIN}>
-            Open the app <ArrowUpRight size={18} />
+            Open the app
           </a>
         </section>
       </main>

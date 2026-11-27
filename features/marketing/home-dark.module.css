@@ -1,5 +1,6 @@
 .page {
   --yellow: #f5e72d;
+  --accent: #7597ff;
   --paper: #f3f2e9;
   --muted: #a3a49b;
   background: #090b09;
@@ -40,7 +41,7 @@
   letter-spacing: -0.055em;
 }
 .page h2 span {
-  color: var(--yellow);
+  color: var(--accent);
 }
 .container {
   width: min(1280px, calc(100% - 96px));
@@ -79,7 +80,7 @@
   font-size: 14px;
 }
 .navigation a:hover {
-  color: var(--yellow);
+  color: var(--accent);
 }
 .headerCta {
   margin-left: auto;
@@ -114,7 +115,7 @@
   z-index: 1;
 }
 .kicker {
-  color: var(--yellow);
+  color: var(--accent);
   font-size: 11px;
   letter-spacing: 0.17em;
   font-weight: 550;
@@ -127,7 +128,7 @@
   margin: 24px auto 25px;
 }
 .hero h1 span {
-  color: var(--yellow);
+  color: var(--accent);
 }
 .heroDescription {
   font-size: 20px;
@@ -161,7 +162,7 @@
 }
 .page .primary {
   background: var(--yellow);
-  color: #161709;
+  color: #0037ff;
   border: 1px solid var(--yellow);
 }
 .primary:hover {
@@ -251,7 +252,7 @@
   letter-spacing: -0.055em;
   line-height: 1.1;
   margin: 0;
-  color: var(--yellow);
+  color: var(--accent);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -293,7 +294,7 @@
   align-items: center;
   gap: 10px;
   font-size: 15px;
-  color: var(--yellow);
+  color: var(--accent);
 }
 .product h3 {
   font-size: clamp(32px, 3.4vw, 48px);
@@ -318,7 +319,7 @@
   font-size: 13px;
 }
 .textLink:hover {
-  color: var(--yellow);
+  color: var(--accent);
 }
 .goldVisual,
 .yieldVisual {
@@ -395,7 +396,7 @@
 .term {
   position: absolute;
   bottom: 30px;
-  color: var(--yellow);
+  color: var(--accent);
   font-size: 10px;
   letter-spacing: 0.2em;
 }
@@ -445,12 +446,6 @@
   letter-spacing: -0.035em;
   margin-top: 14px;
 }
-.documents svg {
-  position: absolute;
-  right: 24px;
-  top: 30px;
-  color: var(--yellow);
-}
 .contractLink {
   display: inline-flex;
   align-items: center;
@@ -460,7 +455,7 @@
   margin-top: 25px;
 }
 .contractLink:hover {
-  color: var(--yellow) !important;
+  color: var(--accent) !important;
 }
 .partners {
   padding: 35px 0 65px;
@@ -540,7 +535,7 @@
 }
 .questions svg {
   flex-shrink: 0;
-  color: var(--yellow);
+  color: var(--accent);
   transition: transform 0.2s;
 }
 .questions details[open] svg {
@@ -596,7 +591,7 @@
   color: var(--muted);
 }
 .footer nav a:hover {
-  color: var(--yellow);
+  color: var(--accent);
 }
 .footer > span {
   margin-left: auto;
