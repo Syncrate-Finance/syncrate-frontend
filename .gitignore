@@ -12,3 +12,10 @@ coverage/
 data/points/.settlement.lock
 data/points/*.tmp
 reward-exports/
+
+# Keep local working notes and assistant context out of source control.
+/*.md
+/docs/
+/outputs/
+/.agents/
+/.codex/
