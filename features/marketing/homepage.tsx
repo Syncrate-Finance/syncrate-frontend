@@ -71,6 +71,22 @@ export function MarketingHomepage() {
               </Link>
             </div>
           </div>
+          <div className={styles.backing}>
+            <span>Backed by</span>
+            <a
+              href="https://boltscapital.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Bolts Capital"
+            >
+              <Image
+                src="/bolts-capital.svg"
+                width={32}
+                height={38}
+                alt="Bolts Capital"
+              />
+            </a>
+          </div>
           <HomeMetrics />
         </section>
         <section
