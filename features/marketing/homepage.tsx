@@ -54,23 +54,22 @@ export function MarketingHomepage() {
             ))}
           </div>
           <div className={styles.heroContent}>
-            <p className={styles.kicker}>PHYSICAL GOLD. DIGITAL FREEDOM.</p>
             <h1 id="home-heading">
-              Gold, built for
+              Physical gold,
               <br />
-              <span>what comes next.</span>
+              <span> brought onchain </span>
             </h1>
             <p className={styles.heroDescription}>
               Real gold in your wallet.
               <br />
-              Hold it. Move it. Put it to work.
+              Hold it. Move it. Earn on it.
             </p>
             <div className={styles.actions}>
               <a className={styles.primary} href={APP_ORIGIN}>
                 Buy SGLD
               </a>
               <Link className={styles.secondary} href="/sgld">
-                Discover SGLD
+              Learn more
               </Link>
             </div>
           </div>
@@ -84,8 +83,8 @@ export function MarketingHomepage() {
             >
               <Image src="/bolts-capital.svg" width={32} height={38} alt="" />
               <span className={styles.backerName}>
-                <span>bolts</span>
-                <span>capital</span>
+                <span>Bolts</span>
+                <span>Capital</span>
               </span>
             </a>
           </div>
@@ -97,32 +96,30 @@ export function MarketingHomepage() {
           aria-labelledby="products-heading"
         >
           <div className={styles.sectionIntro}>
-            <p className={styles.kicker}>THE GOLD. THE POSSIBILITIES.</p>
             <h2 id="products-heading">
               An enduring asset.
               <br />
-              <span>A new way to hold it.</span>
+              <span>An easy way to access it.</span>
             </h2>
           </div>
           <article className={styles.product}>
             <div className={styles.productCopy}>
               <span className={styles.assetLabel}>
                 <Image src="/SGLD-icon.png" width={32} height={32} alt="" />{" "}
-                SGLD
+                SGLD - Syncrate Gold
               </span>
               <h3>
-                Real gold.
+                Tokenized gold.
                 <br />
-                Always within reach.
+                Built for DeFi.
               </h3>
               <p>
-                One SGLD represents one troy ounce of physical gold, held in
-                secure custody in the UAE. Own a fraction. Transfer it onchain.
-                Make gold part of your everyday portfolio.
+                One SGLD token represents a direct ownership to one troy ounce of physical Dubai gold bar, held and segregated in
+                secure custody with Amanat Vaults, one of Dubai's oldest and most trusted custody companies. 
               </p>
               <div className={styles.actions}>
                 <a className={styles.primary} href={APP_ORIGIN}>
-                  Explore SGLD
+                  Buy SGLD
                 </a>
                 <Link className={styles.textLink} href="/sgld">
                   Learn more
@@ -146,10 +143,6 @@ export function MarketingHomepage() {
                   alt="Syncrate Gold SGLD"
                 />
               </div>
-              <span className={styles.visualCaption}>
-                PHYSICAL VALUE. ONCHAIN POSSIBILITIES.
-              </span>
-            </div>
           </article>
           <article className={`${styles.product} ${styles.yieldProduct}`}>
             <div className={styles.yieldVisual} aria-hidden="true">
@@ -168,7 +161,7 @@ export function MarketingHomepage() {
             <div className={styles.productCopy}>
               <span className={styles.assetLabel}>
                 <Image src="/sySGLD-icon.png" width={32} height={32} alt="" />{" "}
-                sySGLD
+                sySGLD 
               </span>
               <h3>
                 Earn on
@@ -176,13 +169,12 @@ export function MarketingHomepage() {
                 your gold.
               </h3>
               <p>
-                Stake SGLD for 30 or 90 days and receive sySGLD. Yield comes
-                from gold leasing with vetted counterparties and is paid in
-                SGLD.
+                sySGLD is Syncrate's yield-bearing gold asset. Stake SGLD for 30 or 90 days and earn up to 11% APY in real-gold denominated yield 
+                powered by gold leasing.
               </p>
               <div className={styles.actions}>
                 <a className={styles.primary} href={APP_ORIGIN + "/stake"}>
-                  Explore sySGLD
+                  Stake SGLD
                 </a>
                 <Link className={styles.textLink} href="/sysgld">
                   How it works
