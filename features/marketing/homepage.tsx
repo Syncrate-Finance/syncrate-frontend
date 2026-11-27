@@ -91,7 +91,7 @@ export function MarketingHomepage() {
             <h2 id="products-heading">
               A trusted asset.
               <br />
-              <span>An easy way to access it.</span>
+              <span>An easier access.</span>
             </h2>
           </div>
           <article className={styles.product}>
