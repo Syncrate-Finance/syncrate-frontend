@@ -26,14 +26,6 @@ const documents = [
     href: "/Syncrate_Gold_Bureau_Veritas_Audit_Jun_2026.pdf",
   },
 ];
-const partners = [
-  { name: "Alluca Gold", image: "/alluca.png" },
-  { name: "Chainlink", image: "/chainlink.PNG" },
-  { name: "Amanat Vaults", image: "/amanat.png" },
-  { name: "Saffron", image: "/saffron.PNG" },
-  { name: "Uniswap", image: "/uniswap.PNG" },
-  { name: "Bureau Veritas", image: "/veritas.png" },
-];
 
 export function MarketingHomepage() {
   return (
@@ -69,7 +61,7 @@ export function MarketingHomepage() {
                 Buy SGLD
               </a>
               <Link className={styles.secondary} href="/sgld">
-              Learn more
+                Learn more
               </Link>
             </div>
           </div>
@@ -114,8 +106,10 @@ export function MarketingHomepage() {
                 Built for DeFi.
               </h3>
               <p>
-                One SGLD token represents a direct ownership to one troy ounce of physical Dubai gold bar, held and segregated in
-                secure custody with Amanat Vaults, one of Dubai's oldest and most trusted custody companies. 
+                One SGLD token represents a direct ownership to one troy ounce
+                of physical Dubai gold bar, held and segregated in secure
+                custody with Amanat Vaults, one of Dubai's oldest and most
+                trusted custody companies.
               </p>
               <div className={styles.actions}>
                 <a className={styles.primary} href={APP_ORIGIN}>
@@ -143,6 +137,7 @@ export function MarketingHomepage() {
                   alt="Syncrate Gold SGLD"
                 />
               </div>
+            </div>
           </article>
           <article className={`${styles.product} ${styles.yieldProduct}`}>
             <div className={styles.yieldVisual} aria-hidden="true">
@@ -161,7 +156,7 @@ export function MarketingHomepage() {
             <div className={styles.productCopy}>
               <span className={styles.assetLabel}>
                 <Image src="/sySGLD-icon.png" width={32} height={32} alt="" />{" "}
-                sySGLD 
+                sySGLD
               </span>
               <h3>
                 Earn on
@@ -169,7 +164,8 @@ export function MarketingHomepage() {
                 your gold.
               </h3>
               <p>
-                sySGLD is Syncrate's yield-bearing gold asset. Stake SGLD for 30 or 90 days and earn up to 11% APY in real-gold denominated yield 
+                sySGLD is Syncrate's yield-bearing gold asset. Stake SGLD for 30
+                or 90 days and earn up to 11% APY in real-gold denominated yield
                 powered by gold leasing.
               </p>
               <div className={styles.actions}>
@@ -224,31 +220,6 @@ export function MarketingHomepage() {
           >
             View the SGLD contract
           </a>
-        </section>
-        <section className={styles.partners} aria-labelledby="partners-heading">
-          <h2 id="partners-heading">Building with</h2>
-          <div className={styles.partnerWindow}>
-            <div className={styles.partnerTrack}>
-              {[false, true].map((duplicate) => (
-                <ul
-                  key={String(duplicate)}
-                  aria-hidden={duplicate ? true : undefined}
-                  aria-label={duplicate ? undefined : "Syncrate ecosystem"}
-                >
-                  {partners.map((p) => (
-                    <li key={p.name}>
-                      <Image
-                        src={p.image}
-                        width={140}
-                        height={55}
-                        alt={duplicate ? "" : p.name}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
         </section>
         <section
           id="faq"
