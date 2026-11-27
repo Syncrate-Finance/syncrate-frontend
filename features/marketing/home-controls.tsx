@@ -90,7 +90,7 @@ export function HomeMetrics() {
     >
       <div>
         <dd>
-          193 <span>oz</span>
+          6.003 <span>kg</span>
         </dd>
         <dt>Total bullion inventory</dt>
       </div>
@@ -106,7 +106,7 @@ export function HomeMetrics() {
       </div>
       <div>
         <dd>24/7</dd>
-        <dt>Onchain access</dt>
+        <dt>Available</dt>
       </div>
     </dl>
   );
