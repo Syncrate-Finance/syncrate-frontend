@@ -45,16 +45,16 @@ export async function MarketingHomepage() {
               </span>
             </h1>
             <p className={styles.heroDescription}>
-              Syncrate channels onchain capital into productive real-world
-              assets, delivering transparent, gold-backed yield built on DeFi
-              rails.
+              Syncrate is building the infrastructe to make physical gold
+              easily accessible, composable and useful onchain, while delivering transparent, USD-denomimated yield, powered by
+              gold financing.
             </p>
             <div className={styles.heroActions}>
               <Link href={APP_ORIGIN} className={styles.primaryButton}>
-                Explore SGLD
+                Buy SGLD
               </Link>
               <a href="mailto:team@syncrate.org" className={styles.businessButton}>
-                Talk to our team
+                Contact Us
               </a>
             </div>
           </div>
@@ -82,11 +82,9 @@ export async function MarketingHomepage() {
         >
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.eyebrow}>PRODUCT</p>
+              <p className={styles.eyebrow}>02</p>
               <h2 id="products-heading">
-                One foundation.
-                <br />
-                Different possibilities.
+                Our Products.
               </h2>
             </div>
           </div>
@@ -97,16 +95,16 @@ export async function MarketingHomepage() {
                 <span></span>
               </div>
               <div className={styles.sgldHeading}>
-                <Image src="/SGLD-icon.png" width={68} height={68} alt="" />
+                <Image src="/SGLD-icon.png" width={74} height={74} alt="" />
                 <h3>SGLD</h3>
               </div>
               <h4>
-                Physical gold.
+                Physical gold,
                 <br />
-                Digital possibilities.
+                made accessible onchain.
               </h4>
               <p>
-                Each Syncrate Gold (SGLD) is backed 1:1 by LMBA-standard
+                Each Syncrate Gold (SGLD) is a direct ownership to 1 troy ounce of LMBA-certified
                 physical gold bars, held in secure vaults with reputable
                 custodians in the United Arab Emirates.
               </p>
@@ -114,8 +112,8 @@ export async function MarketingHomepage() {
                 <a className={styles.primaryButton} href={APP_ORIGIN}>
                   Buy SGLD
                 </a>
-                <Link className={styles.productInfoButton} href="/sgld">
-                  Learn more about SGLD
+                <Link className={styles.productInfoButton} href="/transparency">
+                  Read our transparency reports
                 </Link>
               </div>
               <div className={styles.productTechnical}>
@@ -150,10 +148,10 @@ export async function MarketingHomepage() {
               </p>
               <div className={styles.productLinks}>
                 <a className={styles.primaryButton} href={APP_ORIGIN + "/stake"}>
-                  Explore sySGLD
+                  Mint sySGLD
                 </a>
                 <Link href="/sysgld" className={styles.productInfoButton}>
-                  Understand sySGLD
+                  How it works
                 </Link>
               </div>
             </article>
@@ -166,7 +164,7 @@ export async function MarketingHomepage() {
         >
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.eyebrow}>SMART CONTRACT SECURITY</p>
+              <p className={styles.eyebrow}>03</p>
               <h2 id="audits-heading">Audits</h2>
             </div>
           </div>
@@ -178,9 +176,10 @@ export async function MarketingHomepage() {
             >
               <span className={styles.documentNumber}>01</span>
               <div>
-                <span className={styles.documentType}>SMART CONTRACT AUDIT</span>
-                <h3>AstraSec · SGLD</h3>
-                <p>Read the audit report on GitHub</p>
+                <span className={styles.documentType}></span>
+                <h3>SGLD Audit by AstraSec</h3>
+                <p>This audit reports by AstraSec covered the SGLDToken and SyncrateEngine contracts.
+                    Zero critial findings</p>
               </div>
               <ArrowUpRight size={22} strokeWidth={1.3} aria-hidden="true" />
             </a>
@@ -194,7 +193,7 @@ export async function MarketingHomepage() {
           <div className={styles.container}>
             <div className={styles.approachIntro}>
               <div>
-                <p className={styles.eyebrow}>DESIGN</p>
+                <p className={styles.eyebrow}>04</p>
                 <h2 id="approach-heading">
                   Real gold.
                   <br />A connected system.
@@ -316,20 +315,14 @@ export async function MarketingHomepage() {
         >
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.eyebrow}>BLOG</p>
-              <h2 id="insights-heading">The evolving gold story.</h2>
+              <p className={styles.eyebrow}>05</p>
+              <h2 id="insights-heading">Read the latest Syncrate Story.</h2>
             </div>
             <Link className={styles.textLink} href="/insights">
-              All insights
+              Blog Archive
               <ArrowRight size={16} />
             </Link>
           </div>
-          {contentUnavailable && (
-            <p className={styles.contentNotice}>
-              Latest updates are temporarily unavailable. Our earlier articles
-              are available below.
-            </p>
-          )}
           <div className={styles.insightGrid}>
             {[
               ...articles.map((article) => ({
@@ -343,16 +336,16 @@ export async function MarketingHomepage() {
               {
                 title: "SGLD is live: gold, built for DeFi",
                 href: "/blog/sgld-is-live",
-                label: "ANNOUNCEMENT · JUL 2026",
+                label: "Jul 2026",
                 summary:
-                  "Meet Syncrate Gold and the next step in bringing physical gold to onchain finance.",
+                  "Gold shouldn't just sit onchain. It should move, interact, and work.",
               },
               {
                 title: "Rethinking the gold thesis",
                 href: "/blog/rethinking-the-gold-thesis",
-                label: "PERSPECTIVE · JUL 2026",
+                label: "Sept 2026",
                 summary:
-                  "A closer look at gold’s role, its opportunity cost and what comes next.",
+                  "Gold is the ultimate financial escape hatch. For centuries, its core value proposition has been structural independence: a non-sovereign store of value that carries zero counterparty risk and absolute preservation.",
               },
             ]
               .slice(0, 3)
@@ -366,8 +359,7 @@ export async function MarketingHomepage() {
                   <h3>{article.title}</h3>
                   <p>{article.summary}</p>
                   <div>
-                    <span>Read the story</span>
-                    <ArrowUpRight size={20} strokeWidth={1.3} />
+                    <span>Read the full blog</span>
                   </div>
                   <span className={styles.articleNumber} aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
