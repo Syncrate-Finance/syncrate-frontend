@@ -178,11 +178,9 @@ export async function MarketingHomepage() {
               <h2 id="audits-heading">Security</h2>
             </div>
             <p className={`${styles.sectionDescription} ${styles.securityStatement}`}>
-              <strong>
-                The SGLD token and minting contracts have been rigorously reviewed by
-                independent third-party auditors. Multisig and deployer keys are stored
-                across multiple brand-new devices that have never been connected to the internet.
-              </strong>
+              The SGLD token and minting contracts have been rigorously reviewed by
+              independent third-party auditors. Multisig and deployer keys are stored
+              across multiple brand-new devices that have never been connected to the internet.
             </p>
             </div>
           <div className={styles.documentList}>
