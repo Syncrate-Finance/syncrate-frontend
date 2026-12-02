@@ -35,8 +35,8 @@ export function HomepageNumbers() {
       </div>
       <dl className={styles.numbersGrid} aria-busy={isPending}>
         <div>
-          <dd>6.003 <span>kg</span></dd>
-          <dt>Total bullion inventory</dt>
+          <dd>6003 <span>grams</span></dd>
+          <dt>Total vaulted gold</dt>
         </div>
         <div>
           <dd>{marketCap}</dd>
