@@ -31,6 +31,19 @@ export async function MarketingHomepage() {
       <a href="#main-content" className={styles.skipLink}>
         Skip to content
       </a>
+      <div className={styles.announcementBar} role="region" aria-label="Company announcement">
+        <p>
+          <strong>Syncrate secures $10M in Treasury Facility from Bolts Capital.</strong>
+          <a
+            href="https://x.com/Syncrate_Finance/status/REPLACE_WITH_POST_ID"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Read the full announcement on X"
+          >
+            Read the full announcement <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        </p>
+      </div>
       <MarketingHeader />
       <main id="main-content">
         <section
@@ -164,10 +177,12 @@ export async function MarketingHomepage() {
               <p className={styles.eyebrow}>03</p>
               <h2 id="audits-heading">Security</h2>
             </div>
-           <p className={styles.sectionDescription}>
-              The SGLD token and minting contracts have been rigorously reviewed by
-              independent third-party auditors. 
-              Multisig and deployer keys are stored in multiple brand new devices that has never touched the internet.  
+            <p className={`${styles.sectionDescription} ${styles.securityStatement}`}>
+              <strong>
+                The SGLD token and minting contracts have been rigorously reviewed by
+                independent third-party auditors. Multisig and deployer keys are stored
+                across multiple brand-new devices that have never been connected to the internet.
+              </strong>
             </p>
             </div>
           <div className={styles.documentList}>
