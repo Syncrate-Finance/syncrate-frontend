@@ -1956,3 +1956,59 @@
 .homepage .hero + .products {
   padding-top: 32px;
 }
+
+
+/* Homepage announcement and stronger security statement. */
+.announcementBar {
+  display: flex;
+  justify-content: center;
+  padding: 11px 24px;
+  background: #142d63;
+  color: #f7f7f0;
+  text-align: center;
+}
+.announcementBar p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.1px;
+}
+.announcementBar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #e5cd90;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.announcementBar a:hover {
+  color: #fff;
+}
+.securityStatement {
+  max-width: 760px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.85;
+}
+.securityStatement strong {
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .announcementBar {
+    padding: 10px 18px;
+  }
+  .announcementBar p {
+    gap: 5px 9px;
+    font-size: 10px;
+  }
+  .securityStatement {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+}
