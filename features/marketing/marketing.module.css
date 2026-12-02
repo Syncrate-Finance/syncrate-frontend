@@ -283,8 +283,45 @@
 .yieldProduct > .productInfoButton {
   margin-top: 26px;
 }
+.backingSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 28px;
+  padding-bottom: 8px;
+}
+.backingLabel {
+  color: #687565;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.backingLockup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.backingLockup img {
+  object-fit: contain;
+}
+.backerName {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: #1d271c;
+  font-size: 23px;
+  font-weight: 550;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+}
+.backerName span:last-child {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
 .numbers {
-  margin-top: 30px;
+  margin-top: 18px;
   border-block: 1px solid #d1d9c9;
   padding-block: 28px;
 }
@@ -305,7 +342,7 @@
 }
 .numbersGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 26px;
   gap: 24px;
 }
@@ -355,18 +392,26 @@
     gap: 8px;
   }
   .numbersGrid {
-    grid-template-columns: 1fr;
-    gap: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
   }
   .numbersGrid > div {
     border-left: 0;
     padding-left: 0;
     border-top: 1px solid #d1d9c9;
-    padding-top: 20px;
+    padding-top: 16px;
   }
-  .numbersGrid > div:first-child {
+  .numbersGrid > div:nth-child(-n + 2) {
     border-top: 0;
     padding-top: 0;
+  }
+  .numbersGrid > div:nth-child(odd) {
+    border-right: 1px solid #d1d9c9;
+    padding-right: 12px;
+  }
+  .backingSection {
+    padding-top: 24px;
+    gap: 13px;
   }
   .numbersGrid dd {
     font-size: 32px;
