@@ -281,7 +281,6 @@ export async function MarketingHomepage() {
                   type: "PDF",
                 },
                 
-                },
               ].map((doc) => (
                 <a
                   key={doc.number}
