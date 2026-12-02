@@ -42,14 +42,6 @@ export function HomepageNumbers() {
           <dd>{marketCap}</dd>
           <dt>SGLD market cap</dt>
         </div>
-        <div>
-          <dd>1 <span>troy oz</span></dd>
-          <dt>Physical gold per SGLD</dt>
-        </div>
-        <div>
-          <dd>24/7</dd>
-          <dt>Available</dt>
-        </div>
       </dl>
     </section>
   );
