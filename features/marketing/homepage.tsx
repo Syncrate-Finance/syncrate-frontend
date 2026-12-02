@@ -254,14 +254,13 @@ export async function MarketingHomepage() {
         >
           <div className={`${styles.container} ${styles.documentGrid}`}>
             <div className={styles.documentIntro}>
-              <p className={styles.eyebrow}>TRANSPARENCY</p>
+              <p className={styles.eyebrow}>05</p>
               <h2 id="transparency-heading">
-                Trust starts
+                Transparency
                 <br />
-                with context.
               </h2>
               <p>
-                SGLD and sySGLD is built with transparency in mind. Our
+                SGLD is built with transparency in mind. Our
                 transparency dashboard brings the sourcing, custody and asset
                 statement of Syncrate's gold bullion together.
               </p>
@@ -270,22 +269,18 @@ export async function MarketingHomepage() {
               {[
                 {
                   number: "01",
-                  title: "Audit Reports",
-                  detail: "By Bureau Veritas · 2026",
+                  title: "Gold Audit Reports",
+                  detail: "Conducted by Bureau Veritas",
                   href: "https://syncrate-1.gitbook.io/syncrate-docs/sgld/asset-verification",
                 },
                 {
                   number: "02",
                   title: "Asset Statements",
-                  detail: "By Alluca Gold",
+                  detail: "Prepared by Alluca Gold, our gold sourcing partner",
                   href: "/Syncrate_Gold_Procurement_Alluca_Gold.pdf",
                   type: "PDF",
                 },
-                {
-                  number: "03",
-                  title: "The sySGLD Framework",
-                  detail: "Our gold financing arrangements",
-                  href: "/sysgld",
+                
                 },
               ].map((doc) => (
                 <a
@@ -303,10 +298,7 @@ export async function MarketingHomepage() {
                   <ArrowUpRight size={22} strokeWidth={1.3} />
                 </a>
               ))}
-              <p className={styles.documentNote}>
-                Documents reflect their stated dates and scope and are subject
-                to change.
-              </p>
+
             </div>
           </div>
         </section>
@@ -317,13 +309,9 @@ export async function MarketingHomepage() {
         >
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.eyebrow}>05</p>
-              <h2 id="insights-heading">Read the latest Syncrate Story.</h2>
+              <p className={styles.eyebrow}>06</p>
+              <h2 id="insights-heading">Blog & News</h2>
             </div>
-            <Link className={styles.textLink} href="/insights">
-              Blog Archive
-              <ArrowRight size={16} />
-            </Link>
           </div>
           <div className={styles.insightGrid}>
             {[
@@ -340,7 +328,7 @@ export async function MarketingHomepage() {
                 href: "/blog/sgld-is-live",
                 label: "Jul 2026",
                 summary:
-                  "Gold shouldn't just sit onchain. It should move, interact, and work.",
+                  "SGLD is Syncrate’s tokenized gold asset, designed to bring gold onchain as a programmable financial primitive. our goal isn't just to wrap gold in a digital container - it's to make gold actively usable.",
               },
               {
                 title: "Rethinking the gold thesis",
