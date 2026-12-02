@@ -60,6 +60,22 @@ export async function MarketingHomepage() {
           </div>
         </section>
         <section
+          className={`${styles.container} ${styles.backingSection}`}
+          aria-label="Backed by Bolts Capital"
+        >
+          <span className={styles.backingLabel}>Backed by</span>
+          <div className={styles.backingLockup}>
+            <Image src="/bolts-capital.svg" width={32} height={38} alt="" />
+            <span className={styles.backerName}>
+              <span>Bolts</span>
+              <span>Capital</span>
+            </span>
+          </div>
+        </section>
+        <section className={styles.container} aria-label="Syncrate numbers">
+          <HomepageNumbers />
+        </section>
+        <section
           id="products"
           className={`${styles.container} ${styles.products}`}
           aria-labelledby="products-heading"
@@ -169,9 +185,6 @@ export async function MarketingHomepage() {
               <ArrowUpRight size={22} strokeWidth={1.3} aria-hidden="true" />
             </a>
           </div>
-        </section>
-        <section className={styles.container} aria-label="Syncrate numbers">
-          <HomepageNumbers />
         </section>
         <section
           id="approach"
