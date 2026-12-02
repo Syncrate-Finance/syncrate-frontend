@@ -164,11 +164,12 @@ export async function MarketingHomepage() {
               <p className={styles.eyebrow}>03</p>
               <h2 id="audits-heading">Security</h2>
             </div>
-<p className={styles.sectionDescription}>
+           <p className={styles.sectionDescription}>
               The SGLD token and minting contracts have been rigorously reviewed by
               independent third-party auditors. 
               Multisig and deployer keys are stored in multiple brand new devices that has never touched the internet.  
             </p>
+            </div>
           <div className={styles.documentList}>
             <a
               href="https://github.com/Syncrate-Finance/audits/blob/main/AstraSec-AuditReport-Syncrate-SGLD.pdf.pdf"
