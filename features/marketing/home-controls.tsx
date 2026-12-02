@@ -90,23 +90,13 @@ export function HomeMetrics() {
     >
       <div>
         <dd>
-          6.003 <span>kg</span>
+          6000 <span>g</span>
         </dd>
-        <dt>Total bullion inventory</dt>
+        <dt>Total vaulted gold</dt>
       </div>
       <div>
         <dd>{cap}</dd>
-        <dt>SGLD market cap</dt>
-      </div>
-      <div>
-        <dd>
-          1 <span>troy oz</span>
-        </dd>
-        <dt>Physical gold per SGLD</dt>
-      </div>
-      <div>
-        <dd>24/7</dd>
-        <dt>Available</dt>
+        <dt>SGLD marketcap</dt>
       </div>
     </dl>
   );
