@@ -62,7 +62,7 @@ export async function MarketingHomepage() {
         >
           <span className={styles.backingLabel}>Backed by</span>
           <div className={styles.backingLockup}>
-            <Image src="/bolts-capital.svg" width={32} height={38} alt="" />
+            <Image src="/bolts-capital.svg" width={32} height={38} alt="https://boltscapital.com" />
             <span className={styles.backerName}>
               <span>Bolts</span>
               <span>Capital</span>
