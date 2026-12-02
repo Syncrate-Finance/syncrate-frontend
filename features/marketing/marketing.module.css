@@ -342,7 +342,7 @@
 }
 .numbersGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 26px;
   gap: 24px;
 }
@@ -1947,7 +1947,7 @@
 .homepage .hero {
   grid-template-columns: 1fr;
   gap: 0;
-  padding-top: clamp(24px, 3vw, 40px);
+  padding-top: clamp(48px, 5vw, 64px);
   padding-bottom: 16px;
 }
 .homepage .heroCopy {
