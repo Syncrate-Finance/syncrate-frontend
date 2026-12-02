@@ -19,38 +19,37 @@ export function HomepageNumbers() {
     refetchIntervalInBackground: false,
     retry: 1,
   });
-  const stale =
-    isError || (data && Date.now() - Date.parse(data.observedAt) > 120_000);
-  const metrics = [
-    {
-      label: "Bullion Inventory",
-      metric: { state: "ready", value: "193" },
-    },
-    {
-      label: "SGLD Marketcap",
-      metric: data?.sgldMarketCap,
-    },
-  ];
+  const fresh =
+    !isError &&
+    data != null &&
+    Date.now() - Date.parse(data.observedAt) <= 120_000;
+  const marketCap =
+    fresh && data.sgldMarketCap.state === "ready"
+      ? data.sgldMarketCap.value
+      : "—";
+
   return (
     <section className={styles.numbers} aria-labelledby="numbers-heading">
       <div className={styles.numbersHeading}>
         <h3 id="numbers-heading">The Numbers</h3>
       </div>
       <dl className={styles.numbersGrid} aria-busy={isPending}>
-        {metrics.map(({ label, metric }) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              {label === "Total Bullion Inventory"
-                ? metric?.value
-                : !stale && metric?.state === "ready"
-                  ? metric.value
-                  : "—"}
-              {label === "Total Bullion Inventory" &&
-                metric?.state === "ready" && <span> troy oz</span>}
-            </dd>
-          </div>
-        ))}
+        <div>
+          <dd>6.003 <span>kg</span></dd>
+          <dt>Total bullion inventory</dt>
+        </div>
+        <div>
+          <dd>{marketCap}</dd>
+          <dt>SGLD market cap</dt>
+        </div>
+        <div>
+          <dd>1 <span>troy oz</span></dd>
+          <dt>Physical gold per SGLD</dt>
+        </div>
+        <div>
+          <dd>24/7</dd>
+          <dt>Available</dt>
+        </div>
       </dl>
     </section>
   );
