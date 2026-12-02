@@ -46,16 +46,13 @@ export async function MarketingHomepage() {
             </h1>
             <p className={styles.heroDescription}>
               Syncrate is building the infrastructe to make physical gold
-              easily accessible, composable and useful onchain, while delivering transparent, USD-denomimated yield, powered by
+              accessible and productive, while delivering transparent, gold-denomimated yield powered by
               gold financing.
             </p>
             <div className={styles.heroActions}>
               <Link href={APP_ORIGIN} className={styles.primaryButton}>
                 Buy SGLD
               </Link>
-              <a href="mailto:team@syncrate.org" className={styles.businessButton}>
-                Contact Us
-              </a>
             </div>
           </div>
         </section>
@@ -84,7 +81,7 @@ export async function MarketingHomepage() {
             <div>
               <p className={styles.eyebrow}>02</p>
               <h2 id="products-heading">
-                Our Products.
+                Our Products
               </h2>
             </div>
           </div>
@@ -112,7 +109,7 @@ export async function MarketingHomepage() {
                 <a className={styles.primaryButton} href={APP_ORIGIN}>
                   Buy SGLD
                 </a>
-                <Link className={styles.productInfoButton} href="/transparency">
+                <Link className={styles.productInfoButton} href="#transparency">
                   Read our transparency reports
                 </Link>
               </div>
@@ -165,16 +162,20 @@ export async function MarketingHomepage() {
           <div className={styles.sectionHeading}>
             <div>
               <p className={styles.eyebrow}>03</p>
-              <h2 id="audits-heading">Audits</h2>
+              <h2 id="audits-heading">Security</h2>
             </div>
-          </div>
+<p className={styles.sectionDescription}>
+              The SGLD token and minting contracts have been rigorously reviewed by
+              independent third-party auditors. 
+              Multisig and deployer keys are stored in multiple brand new devices that has never touched the internet.  
+            </p>
           <div className={styles.documentList}>
             <a
               href="https://github.com/Syncrate-Finance/audits/blob/main/AstraSec-AuditReport-Syncrate-SGLD.pdf.pdf"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className={styles.documentNumber}>01</span>
+              <span className={styles.documentNumber}></span>
               <div>
                 <span className={styles.documentType}></span>
                 <h3>SGLD Audit by AstraSec</h3>
