@@ -126,16 +126,6 @@ export async function MarketingHomepage() {
                   Read our transparency reports
                 </Link>
               </div>
-              <div className={styles.productTechnical}>
-                <a
-                  href="https://basescan.org/token/0x10C5E0643bCc6C915Cad0335f70A96c1532766eb"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Basescan
-                  <ArrowUpRight size={12} />
-                </a>
-              </div>
             </article>
             <article id="financing" className={styles.yieldProduct}>
               <div className={styles.productTop}>
