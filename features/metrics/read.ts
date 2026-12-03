@@ -33,7 +33,7 @@ type ReadClient = Pick<
 const unavailable = () => ({ state: "unavailable" as const, value: null });
 const MAX_UINT256 = (1n << 256n) - 1n;
 // Owner-reported starting market-cap addition, in USD cents.
-const SGLD_MARKET_CAP_BASE_CENTS = 1_500_000n;
+const SGLD_MARKET_CAP_BASE_CENTS = 0n;
 // Indicative display only. Permit a closed-market weekend, never silently use an older quote.
 export const MAX_GOLD_PRICE_AGE = 72n * 60n * 60n;
 
