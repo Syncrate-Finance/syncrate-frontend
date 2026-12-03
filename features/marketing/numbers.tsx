@@ -63,15 +63,17 @@ export function HomepageNumbers() {
         </div>
         <div>
           <dd>{marketCap}</dd>
-          <dt>SGLD market cap</dt>
-          <a
-            className={styles.metricExplorerLink}
-            href="https://basescan.org/token/0x10C5E0643bCc6C915Cad0335f70A96c1532766eb"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Basescan <ArrowUpRight size={12} aria-hidden="true" />
-          </a>
+          <dt>
+            <span>SGLD market cap</span>
+            <a
+              className={styles.metricExplorerLink}
+              href="https://basescan.org/token/0x10C5E0643bCc6C915Cad0335f70A96c1532766eb"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Basescan <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </dt>
         </div>
       </dl>
     </section>
