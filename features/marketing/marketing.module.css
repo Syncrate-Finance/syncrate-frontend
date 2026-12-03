@@ -359,6 +359,25 @@
   font-size: 12px;
   color: #52634d;
 }
+.metricExplorerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 5px 9px;
+  border: 1px solid #d1d9c9;
+  border-radius: 3px;
+  color: #52634d;
+  background: #f4f2ed;
+  font: 9px/1.5 ui-monospace, monospace;
+  letter-spacing: 0.3px;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.metricExplorerLink:hover {
+  background: #e8e5de;
+  border-color: #b7c1b2;
+}
 .numbersGrid dd {
   margin: 12px 0 0;
   font-size: clamp(24px, 2.8vw, 36px);
@@ -657,24 +676,6 @@
   align-items: center;
   flex-wrap: wrap;
   margin-top: 30px;
-}
-.productTechnical {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid #e0e5d9;
-  padding-top: 19px;
-  margin-top: 42px;
-  color: #68765f;
-  font:
-    9px/1.5 ui-monospace,
-    monospace;
-  letter-spacing: 0.4px;
-}
-.productTechnical a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 .yieldProduct {
   background: #dfe2eb;
