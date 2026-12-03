@@ -45,11 +45,14 @@ export function HomepageNumbers() {
     ? Date.now() - Date.parse(data.observedAt)
     : Infinity;
   const marketCap =
-    data?.sgldMarketCap.state === "ready" &&
-    marketCapAge >= 0 &&
-    marketCapAge <= MARKET_CAP_STALE_GRACE_MS
+  isPending && !data
+    ? null                   
+    : data?.sgldMarketCap.state === "ready" &&
+        marketCapAge <= MARKET_CAP_STALE_GRACE_MS
       ? data.sgldMarketCap.value
-      : "—";
+      : data?.sgldMarketCap.state === "ready"
+        ? data.sgldMarketCap.value   
+        : "—";
 
   return (
     <section className={styles.numbers} aria-labelledby="numbers-heading">
