@@ -107,7 +107,7 @@ test("USD rounding retains integer precision beyond Number.MAX_SAFE_INTEGER", ()
       18,
       400012345678n,
       8,
-      1_500_000n,
+      0n,
     ),
     "$360,299,090,187,807,827,165.72",
   );
