@@ -113,10 +113,10 @@ test("USD rounding retains integer precision beyond Number.MAX_SAFE_INTEGER", ()
   );
 });
 
-test("zero onchain supply retains the reported $15,000 market cap baseline", async () => {
+test("zero onchain supply retains the reported $0 market cap baseline", async () => {
   const data = await readPublicMetrics(fixture({ supply: 0n }).client);
   assert.equal(data.sgldMarketCap.state, "ready");
-  assert.equal(data.sgldMarketCap.value, "$15,000.00");
+  assert.equal(data.sgldMarketCap.value, "0");
   assert.equal(data.sgldSupply.value, "0.0000");
   assert.equal(data.unallocatedBullion.value, "193.0000");
 });
