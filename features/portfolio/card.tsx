@@ -1,7 +1,6 @@
 "use client";
-import { ArrowUpRight, CircleHelp, RefreshCw } from "lucide-react";
+import { CircleHelp, RefreshCw } from "lucide-react";
 import { formatUnits } from "viem";
-import { APP_ORIGIN } from "@/config/site";
 import {
   Tooltip,
   TooltipTrigger,
@@ -34,7 +33,7 @@ function Help({
     </Tooltip>
   );
 }
-function PortfolioBalanceCard({ showEarnings }: { showEarnings: boolean }) {
+function PortfolioBalanceCard() {
   const { phase, snapshot, isFetching, refetch, networkName } =
     useSgldBalance(true);
   const balance = snapshot
@@ -99,15 +98,11 @@ function PortfolioBalanceCard({ showEarnings }: { showEarnings: boolean }) {
           </>
         )}
       </div>
-          </div>
-        </dl>
-      )}
     </section>
   );
 }
 
 export function PortfolioCard({
-  showEarnings = true,
   asset = "sgld",
 }: {
   showEarnings?: boolean;
@@ -118,7 +113,7 @@ export function PortfolioCard({
   }
   return (
     <TooltipProvider delayDuration={250}>
-      <PortfolioBalanceCard showEarnings={showEarnings} />
+      <PortfolioBalanceCard />
     </TooltipProvider>
   );
 }
