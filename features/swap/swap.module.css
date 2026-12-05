@@ -231,6 +231,37 @@
   color: #77888a;
   margin-top: 12px;
 }
+.exchangeLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: #66797c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.exchangeLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e5ebeb;
+  border-radius: 50%;
+  background: #fff;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.exchangeLinks a:hover {
+  border-color: #9aabaa;
+  transform: translateY(-1px);
+}
+.exchangeLinks img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
 .error {
   color: #9a4935;
   font-size: 11px;
