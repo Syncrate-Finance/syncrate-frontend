@@ -99,22 +99,6 @@ function PortfolioBalanceCard({ showEarnings }: { showEarnings: boolean }) {
           </>
         )}
       </div>
-      {showEarnings && (
-        <dl className={styles.metrics}>
-          <div>
-            <dt>
-              Total earned{" "}
-              <a
-                href={APP_ORIGIN + "/points"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.pointsLink}
-                aria-label="Earn Points (opens in a new tab)"
-              >
-                Earn SYNC Points <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-            </dt>
-            <dd>–</dd>
           </div>
         </dl>
       )}
