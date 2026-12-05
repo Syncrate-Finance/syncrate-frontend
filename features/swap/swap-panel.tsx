@@ -630,7 +630,33 @@ function BaseSwapPanel({ active }: { active: boolean }) {
         </div>
       )}
       {mode === "redeem" && account && <QueuedPayouts account={account} />}
-      <p className={styles.note}>Estimates can change before confirmation.</p>
+      <div className={styles.exchangeLinks} aria-label="Buy SGLD on other exchanges">
+        <span>Buy SGLD on</span>
+        <a
+          href="https://app.uniswap.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Buy SGLD on Uniswap (opens in a new tab)"
+          title="Uniswap"
+        >
+          <Image src="/uniswap-icon.png" width={25} height={25} alt="Uniswap" />
+        </a>
+        <a
+          href="https://aerodrome.finance/swap"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Buy SGLD on Aerodrome (opens in a new tab)"
+          title="Aerodrome"
+        >
+          <Image
+            src="https://cdn.jsdelivr.net/gh/simplr-sh/coin-logos/images/aerodrome-finance/standard.png"
+            width={25}
+            height={25}
+            alt="Aerodrome"
+            unoptimized
+          />
+        </a>
+      </div>
       <Dialog
         open={Boolean(review)}
         onOpenChange={(open) => {
